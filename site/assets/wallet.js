@@ -12,6 +12,7 @@
   var addrEl = document.getElementById('wAddr');
   var copyEl = document.getElementById('wCopy');
   var expEl = document.getElementById('wExplorer');
+  var switchEl = document.getElementById('wSwitch');
   var discEl = document.getElementById('wDisconnect');
   var toast = document.getElementById('toast');
   var input = document.getElementById('wallet');
@@ -132,6 +133,28 @@
         await navigator.clipboard.writeText(account);
         say('Address copied.');
       } catch (e) { say('Could not copy. Select the address manually.'); }
+      setMenu(false);
+    });
+  }
+
+  if (switchEl) {
+    switchEl.addEventListener('click', async function () {
+      if (!window.ethereum) return;
+      try {
+        /* EIP-2255: reabre el selector de cuentas de la billetera (Phantom/MetaMask). */
+        if (window.ethereum.request) {
+          await window.ethereum.request({ method: 'wallet_requestPermissions', params: [{ eth_accounts: {} }] });
+        }
+        var accs = await window.ethereum.request({ method: 'eth_accounts' });
+        account = (accs && accs[0]) || null;
+        chainId = await window.ethereum.request({ method: 'eth_chainId' });
+        if (account && !isRightChain()) await wantChain();
+        render();
+        say(account ? 'Account switched.' : 'No account selected.');
+      } catch (err) {
+        if (err && err.code === 4001) say('Switch cancelled in the wallet.');
+        else say('Open your wallet and pick another account.');
+      }
       setMenu(false);
     });
   }
