@@ -65,6 +65,8 @@
   .btn-solid:hover{background:var(--cream-hi)}
   .btn-amber{background:var(--amber);color:var(--ink)}
   .btn-amber:hover{background:var(--amber-hi)}
+  .btn-agent{background:var(--green);color:#0c0b09;font-weight:700;letter-spacing:.02em}
+  .btn-agent:hover{background:#c4e653}
   .btn-ghost{background:var(--line2);color:var(--cream)}
   .btn-ghost::after{content:"";position:absolute}
   .btn-ghost{position:relative;isolation:isolate;background:var(--line2)}
@@ -576,7 +578,7 @@
           <tr><td class="job">One voice-over <code>voice</code></td><td class="delivers">1 audio file, up to 1,000 characters of text</td><td class="price">0.10 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="voice">quote</button></td></tr>
           <tr><td class="job">Background removed <code>remove-bg</code></td><td class="delivers">Your image back with no background (PNG)</td><td class="price">0.03 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="remove-bg">quote</button></td></tr>
           <tr><td class="job">Image upscaled <code>upscale</code></td><td class="delivers">Your image back, higher resolution</td><td class="price">0.01 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="upscale">quote</button></td></tr>
-          <tr><td class="job">One 3D model <code>model-3d</code></td><td class="delivers">1 3D model (GLB) from one image</td><td class="price">0.03 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="model-3d">quote</button></td></tr>
+          <tr><td class="job">One 3D model <code>model-3d</code></td><td class="delivers">1 3D model (GLB) from one image</td><td class="price">0.45 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="model-3d">quote</button></td></tr>
         </tbody>
       </table>
     </div>
@@ -660,6 +662,7 @@ content-type: application/json
 // Press “Request quote” to run it against this server.</pre>
         <div class="term-foot">
           <span class="hint" id="demoHint">nothing is charged</span>
+          <button class="btn btn-agent btn-sm" id="copyAgent" type="button" title="Copy the command to paste into your AI agent">🤖 AGENT</button>
           <button class="btn btn-ghost btn-sm" id="copyJson" type="button">Copy JSON</button>
         </div>
       </div>
@@ -852,7 +855,7 @@ curl -s /api/receipt/job_xxx</pre>
     { id: 'voice', name: 'One voice-over', delivers: '1 audio file, up to 1,000 characters of text', price_usdg: 0.10 },
     { id: 'remove-bg', name: 'Background removed', delivers: 'Your image back with no background (PNG)', price_usdg: 0.03 },
     { id: 'upscale', name: 'Image upscaled', delivers: 'Your image back, higher resolution', price_usdg: 0.01 },
-    { id: 'model-3d', name: 'One 3D model', delivers: '1 3D model (GLB) from one image', price_usdg: 0.03 }
+    { id: 'model-3d', name: 'One 3D model', delivers: '1 3D model (GLB) from one image', price_usdg: 0.45 }
   ];
   var TREASURY = '0xe3414d74274c613c2ef3a6990544590ce9a5d2f3';
   var state = { job: 'image', lastJson: null, busy: false, ttl: 600 };
@@ -1058,6 +1061,23 @@ curl -s /api/receipt/job_xxx</pre>
   });
   $('copyAddr').addEventListener('click', function () { copyText($('addrText').textContent.trim(), this); });
   $('copyChip').addEventListener('click', function () { copyText(TREASURY, this); });
+
+  /* Botón AGENT: copia la instrucción completa para pegar en un agente. */
+  $('copyAgent').addEventListener('click', function () {
+    var wallet = ($('wallet').value || '').trim();
+    var prompt = ($('prompt').value || '').trim();
+    var id = state.job;
+    var needsImg = (id === 'model-3d' || id === 'remove-bg' || id === 'upscale');
+    var body = { wallet: wallet || '0x000000000000000000000000000000000000dEaD' };
+    if (needsImg) body.image = 'https://example.com/your-image.png';
+    else body.prompt = prompt || 'a green check on black, 1024px';
+    var snip = 'Give this to your AI agent to buy "' + id + '" from the DONE counter:\n\n'
+      + 'curl -sX POST ' + location.origin + '/api/jobs/' + id + '/quote \\\n'
+      + "  -H 'content-type: application/json' \\\n"
+      + "  -d '" + JSON.stringify(body) + "'\n\n"
+      + 'The agent gets HTTP 402 with job_id and the exact amount in USDG, pays it, and downloads the file.';
+    copyText(snip, this, 'copied ✓');
+  });
 
   /* ---- reveal ---- */
   var reveal = document.querySelectorAll('[data-reveal]');

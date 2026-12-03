@@ -41,7 +41,7 @@ verificable on-chain.
 | voice | 1 audio, hasta 1.000 caracteres | 0.10 |
 | remove-bg | imagen sin fondo (PNG) | 0.03 |
 | upscale | imagen en mayor resolución | 0.01 |
-| model-3d | 1 modelo GLB desde una imagen | 0.03 |
+| model-3d | 1 modelo GLB desde una imagen | 0.45 |
 
 Precios de referencia del mercado verificados el 2026-12-01 (imagen desde
 $0,0033 · video Kling $0,077/s · voz ElevenLabs $0,055–0,11/1k · 3D $0,022).

@@ -609,11 +609,11 @@ async function main() {
         body: JSON.stringify({ wallet: w9.addr, image: 'https://example.com/cat.png' }),
       });
       const q4 = await qr4.json();
-      check('model-3d con imagen → 402', qr4.status === 402 && q4.accepts[0].amount === '30000', qr4.status);
+      check('model-3d con imagen → 402', qr4.status === 402 && q4.accepts[0].amount === '450000', qr4.status);
 
       const pay4 = await fetch(B4 + '/api/jobs/' + q4.job_id + '/pay', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ method: 'signature', ...makeAuth(w9, 30000, null, TREASURY) }),
+        body: JSON.stringify({ method: 'signature', ...makeAuth(w9, 450000, null, TREASURY) }),
       });
       const p4 = await pay4.json();
       check('model-3d entrega el GLB', pay4.status === 200 && p4.status === 'delivered', p4);

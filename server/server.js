@@ -289,7 +289,7 @@ async function runAfterPaid(job) {
 
   if (out && out.delivered) {
     const imageBranch = (job.item === 'image' && catalog.providers.image !== 'stub')
-      || (job.item === 'image-pro' && catalog.providers.fal);
+      || (job.item === 'image-pro' && (catalog.providers.fal || catalog.providers.openrouter));
     if (imageBranch) {
       try {
         job.output = await saveImageArtifact(job);
@@ -312,7 +312,7 @@ async function runAfterPaid(job) {
         store.putJob(job);
         return job;
       }
-    } else if (catalog.MEDIA_ITEMS.has(job.item) && catalog.providers.fal) {
+    } else if (catalog.MEDIA_ITEMS.has(job.item) && (catalog.providers.fal || (job.item === 'voice' && catalog.providers.voice))) {
       try {
         job.output = await saveMediaArtifact(job);
       } catch (e) {
@@ -819,7 +819,7 @@ const server = http.createServer(async (req, res) => {
           daily_cap_usdg: usdg(CAP_MICRO),
           quote_ttl_s: QUOTE_TTL_S,
           provider: catalog.providers.image,
-          provider_3d: catalog.model3dAvailable() ? 'fal.ai/trellis' : 'stub',
+          provider_3d: catalog.providers.model3d || 'stub',
           providers: {
             image: catalog.providers.image,
             video: catalog.providers.video,
