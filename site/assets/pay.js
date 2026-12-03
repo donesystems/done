@@ -23,6 +23,7 @@
   var meta = document.getElementById('payStatus');
   var img = document.getElementById('payImg');
   var rcEl = document.getElementById('payReceipt');
+  var dlEl = document.getElementById('payDownload');
   var recheck = document.getElementById('recheckBtn');
   var stepsEl = document.getElementById('buySteps');
   if (!btn) return;
@@ -137,6 +138,7 @@
     busy = true;
     need.hidden = true;
     result.hidden = true;
+    if (dlEl) dlEl.hidden = true;
     say('Starting…');
     btn.disabled = true;
     btn.textContent = 'Connecting…';
@@ -203,6 +205,12 @@
       if (job.status !== 'delivered' || !job.output) { say('Paid, but delivery failed. The job is marked for refund.', 'err'); return; }
 
       img.src = job.output;
+      if (dlEl) {
+        var ext = (String(job.output).match(/\.(png|jpe?g|webp|gif)$/i) || ['.png'])[0];
+        dlEl.href = job.output;
+        dlEl.setAttribute('download', 'done-' + currentJob() + '-' + q.job_id + ext);
+        dlEl.hidden = false;
+      }
       rcEl.href = EXPLORER + '/tx/' + txHash;
       meta.textContent = 'delivered · ' + priceTxt + ' USDG';
       result.hidden = false;

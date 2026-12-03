@@ -158,7 +158,13 @@
   .ticket-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:2px solid #1c1813}
   .ticket-brand{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.04em}
   .ticket-no{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#6a5f50}
-  .trow{display:flex;justify-content:space-between;gap:18px;padding:8px 0;border-bottom:1px dashed rgba(28,24,19,.22);font-family:var(--mono);font-size:11.5px}
+  .thumb{position:relative;margin:-20px -20px 18px;overflow:hidden;border-bottom:1px solid rgba(28,24,19,.25)}
+  .thumb svg{display:block;width:100%;height:auto}
+  .thumb-tag{position:absolute;left:11px;bottom:9px;font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(232,226,211,.55)}
+  .barcode{height:30px;margin-top:16px;opacity:.75;background:repeating-linear-gradient(90deg,#1c1813 0 2px,transparent 2px 4px,#1c1813 4px 5px,transparent 5px 9px,#1c1813 9px 12px,transparent 12px 15px)}
+  .trow{display:flex;align-items:baseline;gap:8px;padding:7px 0;font-family:var(--mono);font-size:11.5px}
+  .trow .lead{flex:1;border-bottom:1px dotted rgba(28,24,19,.32);transform:translateY(-3px)}
+  .trow b.ok{color:#4f6b0f}
   .trow:last-of-type{border-bottom:0}
   .trow span{color:#6a5f50;text-transform:uppercase;letter-spacing:.1em;font-size:10px;padding-top:1px}
   .trow b{font-weight:500;text-align:right;word-break:break-all;color:#1c1813}
@@ -411,6 +417,10 @@
   .need p{margin:0 0 8px}
   .need .btn{margin:6px 8px 0 0}
   .got{margin-top:16px;border:1px solid var(--line);background:var(--panel);padding:12px}
+  .got{text-align:center}
+  .dlbtn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:2px 0 12px;padding:14px 18px;background:var(--green);color:#0c0b09;border:1px solid var(--green);font-weight:700;font-size:15px;text-decoration:none}
+  .dlbtn:hover{background:#c4e85c;border-color:#c4e85c}
+  .dlbtn svg{flex:0 0 auto}
   .got img{display:block;width:100%;max-width:420px;height:auto;margin:0 auto 10px;border:1px solid var(--line)}
   .got-meta{font-size:13px;color:var(--muted);text-align:center}
   .got-meta a{color:var(--green)}</style>
@@ -471,22 +481,39 @@
 
       <div class="hero-side">
         <div class="ticket" id="ticket">
+          <div class="thumb" aria-hidden="true">
+            <svg viewBox="0 0 320 168" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <pattern id="tgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M20 0H0V20" fill="none" stroke="rgba(232,226,211,.09)" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="320" height="168" fill="#0c0b09"/>
+              <rect width="320" height="168" fill="url(#tgrid)"/>
+              <circle cx="160" cy="84" r="44" fill="none" stroke="rgba(178,214,59,.22)" stroke-width="1"/>
+              <circle cx="160" cy="84" r="56" fill="none" stroke="rgba(178,214,59,.10)" stroke-width="1"/>
+              <path d="M137 86l15 16 31-36" fill="none" stroke="#b2d63b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="thumb-tag">sample output · 1024 × 640</span>
+          </div>
           <div class="ticket-top">
             <span class="ticket-brand">DONE.</span>
             <span class="ticket-no" id="ticketNo">RECEIPT · SAMPLE</span>
           </div>
-          <div class="trow"><span>job</span><b id="tJob">job_7f3a91c2de40b815</b></div>
-          <div class="trow"><span>item</span><b id="tItem">image</b></div>
-          <div class="trow"><span>amount</span><b id="tAmount">0.01 USDG</b></div>
-          <div class="trow"><span>pay to</span><b id="tPayTo" class="amber">0xe341…d2f3</b></div>
-          <div class="trow"><span>anchor</span><b id="tAnchor">0x444f4e45 01 8c1d…</b></div>
+          <div class="trow"><span>job</span><i class="lead"></i><b id="tJob">job_7f3a91c2de40b815</b></div>
+          <div class="trow"><span>item</span><i class="lead"></i><b id="tItem">image</b></div>
+          <div class="trow"><span>amount</span><i class="lead"></i><b id="tAmount">0.01 USDG</b></div>
+          <div class="trow"><span>delivery</span><i class="lead"></i><b class="ok" id="tDeliver">delivered · 3.8 s</b></div>
+          <div class="trow"><span>pay to</span><i class="lead"></i><b id="tPayTo" class="amber">0xe341…d2f3</b></div>
+          <div class="trow"><span>anchor</span><i class="lead"></i><b id="tAnchor">0x444f4e45 01 8c1d…</b></div>
           <div class="ticket-foot">
             <span class="stamp" id="tStamp">sample</span>
             <span class="ticket-side">
               <span class="ticket-live" id="tLive">not a live quote</span>
-              <span class="ticket-live" id="tExpires">—</span>
+              <span class="ticket-live" id="tExpires"></span>
             </span>
           </div>
+          <div class="barcode" aria-hidden="true"></div>
         </div>
         <div class="hero-actions">
           <span class="hero-note" id="ticketNote">sample values · press run for a real 402</span>
@@ -591,6 +618,7 @@
           </div>
           <div class="got" id="payResult" hidden>
             <img id="payImg" alt="Delivered work">
+            <a class="btn dlbtn" id="payDownload" href="#" download="done-work.png" hidden><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2v8m0 0l3.2-3.2M8 10L4.8 6.8M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Download the file</span></a>
             <div class="got-meta"><a id="payReceipt" href="#" target="_blank" rel="noopener">Receipt on explorer</a> · <span id="payStatus">delivered</span></div>
           </div>
         </div>
@@ -860,6 +888,8 @@ curl -s /api/receipt/job_xxx</pre>
     $('tAmount').textContent = money(Number(a.amount) / 1e6) + ' USDG';
     $('tPayTo').textContent = short(a.payTo);
     $('tAnchor').textContent = '— pending';
+  var dEl = $('tDeliver');
+  if (dEl) { dEl.textContent = 'pending payment'; dEl.className = ''; }
     $('ticketNo').textContent = 'QUOTE · LIVE';
     $('tStamp').textContent = '402 · quoted';
     var mins = Math.max(1, Math.round((q.expires_at - Date.now() / 1000) / 60));
@@ -1034,10 +1064,11 @@ curl -s /api/receipt/job_xxx</pre>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/wallet.js?v=3" defer></script>
-<script src="assets/pay.js?v=4" defer></script>
+<script src="assets/pay.js?v=6" defer></script>
 <script src="assets/bg.js?v=3" defer></script>
 </body>
 </html>
+
 
 
 
