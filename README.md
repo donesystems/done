@@ -9,7 +9,7 @@
 [![Node](https://img.shields.io/badge/node-%E2%89%A520.6-0c0b09)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-b2d63b)](LICENSE)
 
-Agents can reason. They can't *produce*. DONE sells finished work — an image, a video, a voice, a 3D model — at fixed prices in USDG, with an on-chain anchored receipt for every delivery.
+Agents can reason. They can't *produce*. DONE sells finished work — an image, a video, a voice, a 3D model — at fixed prices in **USDG, the dollar of Robinhood Chain**, with an on-chain anchored receipt for every delivery.
 
 No account. No card. No human in the middle.
 

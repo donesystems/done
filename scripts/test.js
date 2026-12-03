@@ -151,6 +151,36 @@ const pollMock = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'image/png', 'content-length': '8' });
   res.end(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
 });
+/* fal.ai falso, cola para 3D: crea el job, completa, y sirve un GLB. */
+let last3dInput = null;
+const queueMock = http.createServer((req, res) => {
+  const base = 'http://127.0.0.1:' + queueMock.address().port;
+  if (req.method === 'POST') {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      try { last3dInput = JSON.parse(body).input; } catch { last3dInput = null; }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ request_id: 'r1', status_url: base + '/status', response_url: base + '/response' }));
+    });
+    return;
+  }
+  if (req.url === '/status') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    return res.end(JSON.stringify({ status: 'COMPLETED' }));
+  }
+  if (req.url === '/response') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    return res.end(JSON.stringify({ model_mesh: { url: base + '/mesh.glb' } }));
+  }
+  if (req.url === '/mesh.glb') {
+    const glb = Buffer.concat([Buffer.from('glTF'), Buffer.alloc(120, 1)]);
+    res.writeHead(200, { 'content-type': 'model/gltf-binary', 'content-length': String(glb.length) });
+    return res.end(glb);
+  }
+  res.writeHead(404); res.end();
+});
+
 /* fal.ai falso: devuelve la URL de una imagen que también sirve este mock. */
 let lastFal = null;
 const falMock = http.createServer((req, res) => {
@@ -474,6 +504,83 @@ async function main() {
     }
   }
 
+  console.log('\n[5d] model-3d con TRELLIS (mock de cola)');
+  let threeChild = null;
+  {
+    const qPort = await listen(queueMock);
+    const probe4 = http.createServer(() => {});
+    const threePort = await listen(probe4);
+    await new Promise((r) => probe4.close(r));
+
+    threeChild = spawn(process.execPath, [path.join(ROOT, 'server/server.js')], {
+      env: {
+        ...process.env,
+        DONE_PORT: String(threePort),
+        DONE_TREASURY: TREASURY,
+        DONE_DAILY_CAP_USDG: '5',
+        DONE_DATA_DIR: path.join(TMP, 'data-3d'),
+        DONE_RPC_URL: 'http://127.0.0.1:' + rpcPort,
+        RELAYER_PRIVATE_KEY: relayerKey,
+        DONE_IMAGE_PROVIDER: 'off',
+        FAL_KEY: 'test-fal-key',
+        FAL_QUEUE_URL: 'http://127.0.0.1:' + qPort,
+        DONE_PUBLIC_URL: 'http://127.0.0.1:' + threePort,
+        DONE_TOKEN_CA: TOKEN_CA,
+        NODE_ENV: 'test',
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+
+    threeChild.stderr.on('data', (d) => process.stderr.write('[3d] ' + d));
+    threeChild.stdout.on('data', (d) => process.stderr.write('[3d-out] ' + d));
+
+    const B4 = 'http://127.0.0.1:' + threePort;
+    let ready4 = false;
+    for (let i = 0; i < 80; i++) {
+      try { const r = await fetch(B4 + '/api/health'); if (r.ok) { ready4 = true; break; } } catch { /* esperando */ }
+      await sleep(100);
+    }
+    check('servidor 3D arranca', ready4);
+
+    if (ready4) {
+      const h4 = await (await fetch(B4 + '/api/health')).json();
+      check('health reporta proveedor 3D', h4.provider_3d === 'fal.ai/trellis', h4.provider_3d);
+
+      const w9 = walletFor(20);
+      const sinImagen = await fetch(B4 + '/api/jobs/model-3d/quote', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ wallet: w9.addr }),
+      });
+      check('model-3d sin imagen → 400', sinImagen.status === 400, sinImagen.status);
+
+      const sinProveedor = await fetch(B4 + '/api/jobs/video-5s/quote', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ wallet: w9.addr, prompt: 'x' }),
+      });
+      check('sin proveedor no se cobra (503)', sinProveedor.status === 503, sinProveedor.status);
+
+      const qr4 = await fetch(B4 + '/api/jobs/model-3d/quote', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ wallet: w9.addr, image: 'https://example.com/cat.png' }),
+      });
+      const q4 = await qr4.json();
+      check('model-3d con imagen → 402', qr4.status === 402 && q4.accepts[0].amount === '30000', qr4.status);
+
+      const pay4 = await fetch(B4 + '/api/jobs/' + q4.job_id + '/pay', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ method: 'signature', ...makeAuth(w9, 30000, null, TREASURY) }),
+      });
+      const p4 = await pay4.json();
+      check('model-3d entrega el GLB', pay4.status === 200 && p4.status === 'delivered', p4);
+      check('la URL entregada es .glb', /\.glb$/.test(p4.output || ''), p4.output);
+      check('el proveedor recibió la imagen', Boolean(last3dInput && /cat\.png/.test(last3dInput.image_url || '')), last3dInput);
+
+      const glb = p4.output ? await fetch(p4.output) : null;
+      const buf = glb ? Buffer.from(await glb.arrayBuffer()) : Buffer.alloc(0);
+      check('el GLB se sirve con su firma', Boolean(glb) && glb.status === 200 && buf.slice(0, 4).toString() === 'glTF', buf.slice(0, 4).toString());
+    }
+  }
+
   console.log('\n[6] un pago, un trabajo');
   {
     const q = jsonOf(await quote('image', w1.addr, 'nonce reuse test'));
@@ -690,6 +797,11 @@ async function main() {
     falChild.kill('SIGTERM');
     await new Promise((r) => falChild.on('exit', r));
   }
+  if (threeChild) {
+    threeChild.kill('SIGTERM');
+    await new Promise((r) => threeChild.on('exit', r));
+  }
+  await new Promise((r) => queueMock.close(r));
   if (pollChild) {
     pollChild.kill('SIGTERM');
     await new Promise((r) => pollChild.on('exit', r));
@@ -714,6 +826,8 @@ main().catch((e) => {
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch { /* noop */ }
   process.exit(1);
 });
+
+
 
 
 

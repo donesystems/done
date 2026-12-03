@@ -296,6 +296,17 @@ async function runAfterPaid(job) {
         store.putJob(job);
         return job;
       }
+    } else if (job.item === 'model-3d' && catalog.model3dAvailable()) {
+      try {
+        job.output = await saveModelArtifact(job);
+      } catch (e) {
+        job.status = 'refund_pending';
+        job.refundReason = e.message;
+        job.refundedAt = null;
+        log('artifact_failed', { job: job.id, error: e.message });
+        store.putJob(job);
+        return job;
+      }
     } else {
       job.output = out.output === undefined ? null : out.output;
     }
@@ -315,10 +326,20 @@ async function runAfterPaid(job) {
 /* ---------------- artefactos entregados ---------------- */
 const PUBLIC_URL = String(process.env.DONE_PUBLIC_URL || 'https://done.systems').replace(/\/+$/, '');
 const FILES_DIR = path.join(process.env.DONE_DATA_DIR || path.join(__dirname, 'data'), 'files');
-const EXT_BY_TYPE = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp', 'image/gif': '.gif' };
+const EXT_BY_TYPE = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp', 'image/gif': '.gif', 'model/gltf-binary': '.glb', 'model/gltf+json': '.gltf' };
 
 /* Guarda los bytes que entrega el proveedor y devuelve una URL nuestra.
    El receptor nunca ve la URL del upstream (que puede llevar el prompt). */
+/* Modelo 3D: descarga el GLB del proveedor y lo sirve desde el counter. */
+async function saveModelArtifact(job) {
+  const { bytes, type } = await catalog.modelBytes(job);
+  if (!bytes || !bytes.length) throw new Error('empty_artifact');
+  const ext = /gltf\+json/.test(String(type)) ? '.gltf' : '.glb';
+  fs.mkdirSync(FILES_DIR, { recursive: true });
+  fs.writeFileSync(path.join(FILES_DIR, job.id + ext), bytes);
+  return PUBLIC_URL + '/f/' + job.id + ext;
+}
+
 async function saveImageArtifact(job) {
   const { bytes, type } = await catalog.imageBytes(job.prompt);
   if (!bytes || !bytes.length) throw new Error('empty_artifact');
@@ -330,7 +351,7 @@ async function saveImageArtifact(job) {
 }
 
 function serveArtifact(res, name) {
-  if (!/^job_[0-9a-f]{16}\.(png|jpg|jpeg|webp|gif)$/.test(name)) {
+  if (!/^job_[0-9a-f]{16}\.(png|jpg|jpeg|webp|gif|glb|gltf)$/.test(name)) {
     return json(res, 404, { error: 'not_found' });
   }
   const full = path.join(FILES_DIR, name);
@@ -350,12 +371,33 @@ async function quote(req, res, itemId) {
   const item = catalog.get(itemId);
   if (!item) return json(res, 404, { error: 'unknown_job' });
   if (!TREASURY) return json(res, 503, { error: 'treasury_not_configured' });
+  /* Sin proveedor no se cobra: mejor un 503 claro que un pago sin entrega. */
+  if (!catalog.availableFor(item.id)) {
+    return json(res, 503, {
+      error: 'provider_unavailable',
+      item: item.id,
+      note: 'This job has no provider configured yet, so nothing can be charged. Try image or image-pro.',
+    });
+  }
 
   const body = await readBody(req);
   const wallet = String(body.wallet || '').toLowerCase();
   if (!isAddr(wallet)) return json(res, 400, { error: 'bad_wallet' });
   const rawPrompt = body.prompt !== undefined ? body.prompt : body.brief;
   const parsed = catalog.parsePrompt(rawPrompt);
+  /* model-3d se construye desde una imagen, no desde texto. */
+  let sourceImage = null;
+  if (item.id === 'model-3d') {
+    const rawImage = String(body.image || '').trim();
+    if (!/^https?:\/\/\S+$/i.test(rawImage)) {
+      return json(res, 400, {
+        error: 'image_required',
+        item: item.id,
+        note: 'model-3d needs a public image: { "image": "https://…" }',
+      });
+    }
+    sourceImage = rawImage;
+  }
   if (parsed.error) {
     return json(res, 400, {
       error: parsed.error,
@@ -382,6 +424,7 @@ async function quote(req, res, itemId) {
     item: item.id,
     wallet,
     prompt: parsed.text,
+    image: sourceImage,
     amountMicro: item.priceMicro.toString(),
     status: 'quoted',
     createdAt: nowS(),
@@ -734,6 +777,7 @@ const server = http.createServer(async (req, res) => {
           daily_cap_usdg: usdg(CAP_MICRO),
           quote_ttl_s: QUOTE_TTL_S,
           provider: catalog.providers.image,
+          provider_3d: catalog.model3dAvailable() ? 'fal.ai/trellis' : 'stub',
           providers: {
             image: catalog.providers.image,
             webhook: PROVIDER,
@@ -897,6 +941,11 @@ server.listen(PORT, HOST, () => {
 });
 
 module.exports = { server };
+
+
+
+
+
 
 
 

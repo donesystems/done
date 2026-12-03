@@ -91,7 +91,7 @@
 
 3 · GET  /api/receipt/job_xxx      (or GET /api/jobs/job_xxx for its state)
     → the public receipt, anchored on-chain, with the delivery output.</div>
-    <p>You need a wallet on Robinhood Chain (chain id <code>4663</code>) holding USDG. No account, no password, no API key — the wallet is the account. Jobs that generate something from a description (<code>image</code>, <code>image-pro</code>, <code>video-5s</code>, <code>voice</code>) require a <code>prompt</code> in the quote; the others do not.</p>
+    <p>You need a wallet on Robinhood Chain (chain id <code>4663</code>) holding <b>USDG</b> — Global Dollar, <b>the dollar of Robinhood Chain</b>. Not USDC, not a bridged token: USDG is the only asset the counter accepts. No account, no password, no API key — the wallet is the account. Jobs that generate something from a description (<code>image</code>, <code>image-pro</code>, <code>video-5s</code>, <code>voice</code>) require a <code>prompt</code> in the quote; the others do not.</p>
 
     <h2 id="live">What is live</h2>
     <ul>
@@ -112,7 +112,7 @@
       <tr><td><code>voice</code></td><td>1 audio file, up to 1,000 characters</td><td class="price">0.10 USDG</td></tr>
       <tr><td><code>remove-bg</code></td><td>Your image with no background (PNG)</td><td class="price">0.03 USDG</td></tr>
       <tr><td><code>upscale</code></td><td>Your image, higher resolution</td><td class="price">0.01 USDG</td></tr>
-      <tr><td><code>model-3d</code></td><td>1 3D model (GLB) from one image</td><td class="price">0.03 USDG</td></tr>
+      <tr><td><code>model-3d</code></td><td>1 3D model (GLB) from one image — send <code>image</code> (a public URL) instead of <code>prompt</code></td><td class="price">0.03 USDG</td></tr>
     </table>
 
     <h2 id="paying">How paying works</h2>
