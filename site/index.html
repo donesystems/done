@@ -231,6 +231,9 @@
     clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);
   }
   .row-btn:hover{color:var(--ink);background:var(--amber);border-color:var(--amber)}
+  .mini-live{display:inline-block;margin-left:9px;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);border:1px solid rgba(178,214,59,.45);padding:2px 6px;background:rgba(178,214,59,.08);vertical-align:middle}
+  .row-soon{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);border:1px dashed var(--line2);padding:6px 11px;white-space:nowrap}
+  tbody tr.soon td{opacity:.6}
 
   /* ---------- try ---------- */
   .try{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px;align-items:start}
@@ -894,10 +897,15 @@ curl -s /api/receipt/job_xxx</pre>
     var body = $('catalogBody');
     if (!body || !list || !list.length) return;
     body.innerHTML = list.map(function (j) {
-      return '<tr><td class="job">' + esc(j.name) + ' <code>' + esc(j.id) + '</code></td>' +
+      var live = j.available === true;
+      var act = live
+        ? '<button class="row-btn" type="button" data-quote="' + esc(j.id) + '">quote</button>'
+        : '<span class="row-soon">activating</span>';
+      var tag = live ? ' <span class="mini-live">live</span>' : '';
+      return '<tr class="' + (live ? '' : 'soon') + '"><td class="job">' + esc(j.name) + ' <code>' + esc(j.id) + '</code>' + tag + '</td>' +
         '<td class="delivers">' + esc(j.delivers) + '</td>' +
         '<td class="price">' + money(j.price_usdg) + ' USDG</td>' +
-        '<td class="act"><button class="row-btn" type="button" data-quote="' + esc(j.id) + '">quote</button></td></tr>';
+        '<td class="act">' + act + '</td></tr>';
     }).join('');
   }
 

@@ -294,7 +294,10 @@ async function mediaBytes(item, job) {
 function availableFor(itemId) {
   const webhook = Boolean(process.env.DONE_PROVIDER_WEBHOOK);
   const fal = Boolean(FAL_KEY);
-  if (itemId === 'image' || itemId === 'image-pro') return imageProviderName() !== 'stub' || webhook;
+  if (itemId === 'image') return imageProviderName() !== 'stub' || webhook;
+  /* image-pro exige un modelo pro: solo fal o un webhook que lo respalde. Sin
+     eso no se cobra (nada de vender la imagen estándar a precio pro). */
+  if (itemId === 'image-pro') return fal || webhook;
   if (itemId === 'model-3d') return fal || webhook;
   if (MEDIA_ITEMS.has(itemId)) return fal || webhook;
   return webhook;
@@ -315,7 +318,10 @@ async function execute(job) {
   if (THREE_D_ITEMS.has(job.item)) {
     return { delivered: model3dAvailable(), output: null };
   }
-  if (IMAGE_ITEMS.has(job.item) && job.prompt && imageProviderName() !== 'stub') {
+  if (job.item === 'image' && job.prompt && imageProviderName() !== 'stub') {
+    return { delivered: true, output: null };
+  }
+  if (job.item === 'image-pro' && job.prompt && FAL_KEY) {
     return { delivered: true, output: null };
   }
   if (MEDIA_ITEMS.has(job.item) && FAL_KEY) {

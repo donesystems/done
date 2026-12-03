@@ -288,7 +288,9 @@ async function runAfterPaid(job) {
   }
 
   if (out && out.delivered) {
-    if ((job.item === 'image' || job.item === 'image-pro') && catalog.providers.image !== 'stub') {
+    const imageBranch = (job.item === 'image' && catalog.providers.image !== 'stub')
+      || (job.item === 'image-pro' && catalog.providers.fal);
+    if (imageBranch) {
       try {
         job.output = await saveImageArtifact(job);
       } catch (e) {
