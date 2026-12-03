@@ -73,7 +73,7 @@ const MEDIA_ITEMS = new Set(['video-5s', 'voice', 'remove-bg', 'upscale']);
 const JOBS = [
   { id: 'image',      name: 'One image',           delivers: '1 image (PNG), generated from your text',       priceMicro: 10000n,  requiresPrompt: true,  ref: 'FLUX.1 [schnell] $0.0033/MP' },
   { id: 'image-pro',  name: 'One image, pro',      delivers: '1 image (PNG), top quality model',              priceMicro: 180000n, requiresPrompt: true,  ref: 'Nano Banana Pro $0.165/img' },
-  { id: 'video-5s',   name: 'One 5s video',        delivers: '1 video clip, 5 seconds, from text or image',   priceMicro: 450000n, requiresPrompt: true,  ref: 'Kling 2.5 Turbo Pro $0.077/s' },
+  { id: 'video-5s',   name: 'One 5s video',        delivers: '1 video clip, 5 seconds, from text or image',   priceMicro: 750000n, requiresPrompt: true,  ref: 'Seedance 2.0 $0.508/clip (480p)' },
   { id: 'voice',      name: 'One voice-over',      delivers: '1 audio file, up to 1,000 characters of text',  priceMicro: 100000n, requiresPrompt: true,  ref: 'ElevenLabs TTS $0.055–0.11/1k chars' },
   { id: 'remove-bg',  name: 'Background removed',  delivers: 'Your image back with no background (PNG)',      priceMicro: 30000n,  requiresPrompt: false, ref: 'RMBG 2.0 $0.0198/img' },
   { id: 'upscale',    name: 'Image upscaled',      delivers: 'Your image back, higher resolution',            priceMicro: 10000n,  requiresPrompt: false, ref: 'Crisp Upscale $0.0044/img' },
@@ -316,11 +316,35 @@ async function orImageBytes(prompt) {
   throw new Error('or_no_image');
 }
 
-/* voz por Edge TTS (gratis, sin clave). */
+/* Proveedores self-hosted (gratis, sin clave) vía Python. */
+const _pyCache = {};
+function pyModuleReady(mod) {
+  if (_pyCache[mod]) return true;
+  try {
+    execFileSync(PYTHON, ['-c', 'import ' + mod], { stdio: 'ignore', timeout: 20000 });
+    _pyCache[mod] = true;
+    return true;
+  }
+  catch { return false; }
+}
 function edgeTtsReady() {
   if (process.env.DONE_VOICE_PROVIDER === 'off') return false;
-  try { execFileSync(PYTHON, ['-c', 'import edge_tts'], { stdio: 'ignore', timeout: 8000 }); return true; }
-  catch { return false; }
+  return pyModuleReady('edge_tts');
+}
+function rembgReady() {
+  if (process.env.DONE_REMBG_PROVIDER === 'off') return false;
+  return pyModuleReady('rembg');
+}
+function upscaleReady() {
+  if (process.env.DONE_UPSCALE_PROVIDER === 'off') return false;
+  return pyModuleReady('PIL');
+}
+/* ¿Hay proveedor (fal o self-hosted) para este item de medio? */
+function mediaReadyFor(item) {
+  if (item === 'voice') return Boolean(FAL_KEY) || edgeTtsReady();
+  if (item === 'remove-bg') return Boolean(FAL_KEY) || rembgReady();
+  if (item === 'upscale') return Boolean(FAL_KEY) || upscaleReady();
+  return Boolean(FAL_KEY); /* video-5s */
 }
 
 async function edgeTtsBytes(prompt) {
@@ -330,6 +354,32 @@ async function edgeTtsBytes(prompt) {
   const bytes = fs.readFileSync(out);
   if (!bytes.length) throw new Error('edge_tts_empty');
   return { bytes, type: 'audio/mpeg' };
+}
+
+async function rembgBytes(imageUrl) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'done-rembg-'));
+  const inp = path.join(dir, 'in.png');
+  const out = path.join(dir, 'out.png');
+  const res = await fetch(imageUrl, { signal: AbortSignal.timeout(60000) });
+  if (!res.ok) throw new Error('rembg_download_' + res.status);
+  fs.writeFileSync(inp, Buffer.from(await res.arrayBuffer()));
+  execFileSync(PYTHON, [path.join(__dirname, 'providers', 'rembg.py'), inp, out], { stdio: 'ignore', timeout: 90000, maxBuffer: 1024 * 1024 });
+  const bytes = fs.readFileSync(out);
+  if (!bytes.length) throw new Error('rembg_empty');
+  return { bytes, type: 'image/png' };
+}
+
+async function upscaleBytes(imageUrl) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'done-upscale-'));
+  const inp = path.join(dir, 'in.png');
+  const out = path.join(dir, 'out.png');
+  const res = await fetch(imageUrl, { signal: AbortSignal.timeout(60000) });
+  if (!res.ok) throw new Error('upscale_download_' + res.status);
+  fs.writeFileSync(inp, Buffer.from(await res.arrayBuffer()));
+  execFileSync(PYTHON, [path.join(__dirname, 'providers', 'upscale.py'), inp, out], { stdio: 'ignore', timeout: 60000, maxBuffer: 1024 * 1024 });
+  const bytes = fs.readFileSync(out);
+  if (!bytes.length) throw new Error('upscale_empty');
+  return { bytes, type: 'image/png' };
 }
 
 /* Descarga el GLB del proveedor y lo devuelve como bytes. Meshy primero. */
@@ -377,6 +427,16 @@ async function mediaBytes(item, job) {
     if (edgeTtsReady()) return edgeTtsBytes(job.prompt);
     throw new Error('no_voice_provider');
   }
+  if (item === 'remove-bg') {
+    if (FAL_KEY) { const url = await falMediaOutput('remove-bg', job); return downloadBytes(url, 120000); }
+    if (rembgReady()) return rembgBytes(job.image);
+    throw new Error('no_rembg_provider');
+  }
+  if (item === 'upscale') {
+    if (FAL_KEY) { const url = await falMediaOutput('upscale', job); return downloadBytes(url, 120000); }
+    if (upscaleReady()) return upscaleBytes(job.image);
+    throw new Error('no_upscale_provider');
+  }
   if (!FAL_KEY) throw new Error('fal_not_configured');
   const url = await falMediaOutput(item, job);
   return downloadBytes(url, 120000);
@@ -395,10 +455,7 @@ function availableFor(itemId) {
      se cobra (nada de vender la imagen estándar a precio pro). */
   if (itemId === 'image-pro') return fal || or || webhook;
   if (itemId === 'model-3d') return model3dAvailable() || webhook;
-  if (itemId === 'voice') return fal || edgeTtsReady() || webhook;
-  if (itemId === 'video-5s') return fal || webhook;
-  if (itemId === 'remove-bg') return fal || webhook;
-  if (itemId === 'upscale') return fal || webhook;
+  if (MEDIA_ITEMS.has(itemId)) return mediaReadyFor(itemId) || webhook;
   return webhook;
 }
 
@@ -423,10 +480,7 @@ async function execute(job) {
   if (job.item === 'image-pro' && job.prompt && (FAL_KEY || OR_KEY)) {
     return { delivered: true, output: null };
   }
-  if (job.item === 'voice' && (FAL_KEY || edgeTtsReady())) {
-    return { delivered: true, output: null };
-  }
-  if ((job.item === 'video-5s' || job.item === 'remove-bg' || job.item === 'upscale') && FAL_KEY) {
+  if (MEDIA_ITEMS.has(job.item) && mediaReadyFor(job.item)) {
     return { delivered: true, output: null };
   }
 
@@ -456,18 +510,18 @@ async function execute(job) {
 }
 
 module.exports = {
-  JOBS, get, publicCatalog, execute, parsePrompt, cleanBrief, imageBytes, modelBytes, mediaBytes, model3dAvailable, availableFor,
+  JOBS, get, publicCatalog, execute, parsePrompt, cleanBrief, imageBytes, modelBytes, mediaBytes, model3dAvailable, availableFor, mediaReadyFor,
   THREE_D_ITEMS, MEDIA_ITEMS,
   MAX_PROMPT, MAX_BRIEF,
   providers: {
-    fal: Boolean(FAL_KEY),
-    openrouter: Boolean(OR_KEY),
-    webhook: Boolean(process.env.DONE_PROVIDER_WEBHOOK),
-    image: imageProviderName(),
-    video: FAL_KEY ? FAL_MODEL_VIDEO : null,
-    voice: FAL_KEY ? FAL_MODEL_VOICE : (edgeTtsReady() ? 'edge-tts' : null),
-    remove_bg: FAL_KEY ? FAL_MODEL_REMBG : null,
-    upscale: FAL_KEY ? FAL_MODEL_UPSCALE : null,
-    model3d: MESHY_KEY ? 'meshy/' + MESHY_MODEL : (FAL_KEY ? 'fal.ai/trellis' : null),
+    get fal() { return Boolean(FAL_KEY); },
+    get openrouter() { return Boolean(OR_KEY); },
+    get webhook() { return Boolean(process.env.DONE_PROVIDER_WEBHOOK); },
+    get image() { return imageProviderName(); },
+    get video() { return FAL_KEY ? FAL_MODEL_VIDEO : null; },
+    get voice() { return FAL_KEY ? FAL_MODEL_VOICE : (edgeTtsReady() ? 'edge-tts' : null); },
+    get remove_bg() { return FAL_KEY ? FAL_MODEL_REMBG : (rembgReady() ? 'rembg' : null); },
+    get upscale() { return FAL_KEY ? FAL_MODEL_UPSCALE : (upscaleReady() ? 'lanczos-2x' : null); },
+    get model3d() { return MESHY_KEY ? 'meshy/' + MESHY_MODEL : (FAL_KEY ? 'fal.ai/trellis' : null); },
   },
 };

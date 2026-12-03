@@ -37,7 +37,7 @@ verificable on-chain.
 |---|---|---|
 | image | 1 imagen PNG desde texto | 0.01 |
 | image-pro | 1 imagen PNG, modelo top | 0.18 |
-| video-5s | 1 clip de 5 s desde texto o imagen | 0.45 |
+| video-5s | 1 clip de 5 s desde texto o imagen | 0.75 |
 | voice | 1 audio, hasta 1.000 caracteres | 0.10 |
 | remove-bg | imagen sin fondo (PNG) | 0.03 |
 | upscale | imagen en mayor resolución | 0.01 |

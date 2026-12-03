@@ -275,7 +275,7 @@ async function main() {
       ...process.env,
       DONE_PORT: String(port),
       DONE_TREASURY: TREASURY,
-      DONE_DAILY_CAP_USDG: '0.5',
+      DONE_DAILY_CAP_USDG: '1.0',
       DONE_DATA_DIR: path.join(TMP, 'data'),
       DONE_ADMIN_TOKEN: 'test-secret',
       DONE_RPC_URL: 'http://127.0.0.1:' + rpcPort,
@@ -329,7 +329,7 @@ async function main() {
     check('health 200', h.status === 200);
     check('treasury configurada', b && b.treasury === TREASURY);
     check('modo settle (relayer presente)', b && b.mode === 'settle');
-    check('tope 0.5 USDG', b && b.daily_cap_usdg === 0.5);
+    check('tope 1.0 USDG', b && b.daily_cap_usdg === 1.0);
 
     const root = await get('/');
     check('GET / sirve la landing', root.status === 200 && root.body.includes('DONE'));
@@ -633,7 +633,7 @@ async function main() {
       check('video-5s con FAL_KEY → 402', qv.status === 402, qv.status);
       const pv = await fetch(B4 + '/api/jobs/' + qvj.job_id + '/pay', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ method: 'signature', ...makeAuth(w9, 450000, null, TREASURY) }),
+        body: JSON.stringify({ method: 'signature', ...makeAuth(w9, 750000, null, TREASURY) }),
       });
       const pvj = await pv.json();
       check('video-5s entrega el clip', pv.status === 200 && pvj.status === 'delivered', pvj);
@@ -704,15 +704,15 @@ async function main() {
 
   console.log('\n[8] tope diario al liquidar');
   {
-    const w5 = walletFor(5); // tope 0.5 USDG
+    const w5 = walletFor(5); // tope 1.0 USDG
     const qa = await quote('video-5s', w5.addr, 'cap test a');
     const qb = await quote('video-5s', w5.addr, 'cap test b');
-    check('dos cotizaciones de 0.45 pasan (aún sin cobrar)', qa.status === 402 && qb.status === 402);
+    check('dos cotizaciones de 0.75 pasan (aún sin cobrar)', qa.status === 402 && qb.status === 402);
     const ba = jsonOf(qa);
     const bb = jsonOf(qb);
-    const pa = await pay(ba.job_id, { method: 'signature', ...makeAuth(w5, 450000, null, TREASURY) });
-    check('primer trabajo de 0.45 se cobra', pa.status === 200, jsonOf(pa));
-    const pb = await pay(bb.job_id, { method: 'signature', ...makeAuth(w5, 450000, null, TREASURY) });
+    const pa = await pay(ba.job_id, { method: 'signature', ...makeAuth(w5, 750000, null, TREASURY) });
+    check('primer trabajo de 0.75 se cobra', pa.status === 200, jsonOf(pa));
+    const pb = await pay(bb.job_id, { method: 'signature', ...makeAuth(w5, 750000, null, TREASURY) });
     check('el segundo se bloquea por tope → 429', pb.status === 429, jsonOf(pb));
   }
 

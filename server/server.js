@@ -312,7 +312,7 @@ async function runAfterPaid(job) {
         store.putJob(job);
         return job;
       }
-    } else if (catalog.MEDIA_ITEMS.has(job.item) && (catalog.providers.fal || (job.item === 'voice' && catalog.providers.voice))) {
+    } else if (catalog.MEDIA_ITEMS.has(job.item) && catalog.mediaReadyFor(job.item)) {
       try {
         job.output = await saveMediaArtifact(job);
       } catch (e) {
