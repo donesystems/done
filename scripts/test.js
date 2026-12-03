@@ -444,7 +444,7 @@ async function main() {
 
     if (falReady) {
       const h2 = await (await fetch(B2 + '/api/health')).json();
-      check('health reporta fal para image', h2 && h2.providers && h2.providers.image === 'fal.ai/flux-schnell', h2 && h2.providers);
+      check('health reporta imagen activa', h2 && h2.providers && h2.providers.image === true, h2 && h2.providers);
 
       const w7 = walletFor(7);
       const qr = await fetch(B2 + '/api/jobs/image/quote', {
@@ -524,7 +524,7 @@ async function main() {
 
     if (pollReady) {
       const h3 = await (await fetch(B3 + '/api/health')).json();
-      check('health reporta pollinations', h3.providers.image === 'pollinations/flux', h3.providers);
+      check('health reporta imagen activa (2)', h3.providers.image === true, h3.providers);
 
       const w8 = walletFor(8);
       const qr = await fetch(B3 + '/api/jobs/image/quote', {
@@ -595,7 +595,7 @@ async function main() {
 
     if (ready4) {
       const h4 = await (await fetch(B4 + '/api/health')).json();
-      check('health reporta proveedor 3D', h4.provider_3d === 'fal.ai/trellis', h4.provider_3d);
+      check('health reporta 3D activo', h4.provider_3d === 'on', h4.provider_3d);
 
       const w9 = walletFor(20);
       const sinImagen = await fetch(B4 + '/api/jobs/model-3d/quote', {

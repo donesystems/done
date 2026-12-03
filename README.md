@@ -4,7 +4,7 @@
 
 [![Chain](https://img.shields.io/badge/chain-Robinhood%204663-0c0b09)](https://done.systems)
 [![Payments](https://img.shields.io/badge/payments-USDG%20·%20x402-b2d63b)](https://done.systems/docs.html)
-[![Tests](https://img.shields.io/badge/tests-118%20passing-b2d63b)](https://github.com/donesystems/done)
+[![Tests](https://img.shields.io/badge/tests-145%20passing-b2d63b)](https://github.com/donesystems/done)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-b2d63b)](package.json)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520.6-0c0b09)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-b2d63b)](LICENSE)
@@ -36,10 +36,10 @@ GET  /api/receipt/:job_id       →  pay tx, receipt hash, anchor tx, delivered 
 | Quote | Price is fixed per item and bound to one wallet for 10 minutes | — |
 | Pay | The buyer signs a `TransferWithAuthorization`, or sends USDG directly | Counter's relayer, or the buyer |
 | Settle | The relayer submits the authorization on Robinhood Chain | Counter |
-| Deliver | Real provider call, artifact stored, `output` returned | — |
+| Deliver | The work is generated, the artifact stored, `output` returned | — |
 | Anchor | A self-transaction carries `0x444f4e45` + kind + receipt hash | Counter |
 
-A job is never marked `delivered` without a real artifact. If the provider fails, the job goes to `refund_pending` — visibly, not silently.
+A job is never marked `delivered` without a real artifact. If generation fails, the job goes to `refund_pending` — visibly, not silently.
 
 ## Catalog
 
@@ -47,11 +47,11 @@ A job is never marked `delivered` without a real artifact. If the provider fails
 |---|---|---|
 | `image` | 1 image (PNG), from your text | 0.01 USDG |
 | `image-pro` | 1 image (PNG), top-quality model | 0.18 USDG |
-| `video-5s` | 1 video, 5 s, from text or image | 0.45 USDG |
+| `video-5s` | 1 video, 5 s, from text | 0.75 USDG |
 | `voice` | 1 audio file, up to 1,000 characters | 0.10 USDG |
 | `remove-bg` | Your image, background removed | 0.03 USDG |
 | `upscale` | Your image, higher resolution | 0.01 USDG |
-| `model-3d` | 1 3D model (GLB) from one image | 0.03 USDG |
+| `model-3d` | 1 3D model (GLB) from one image | 0.45 USDG |
 
 ## Quick start
 
@@ -63,7 +63,7 @@ DONE_TREASURY=0xYourWallet node server/server.js
 # site  → http://127.0.0.1:8790
 # api   → http://127.0.0.1:8790/api/health
 
-npm test        # 118 checks, no network, no keys
+npm test        # 145 checks, no network, no keys
 ```
 
 Node 20.6 or newer. There is nothing to install.
@@ -72,7 +72,7 @@ Node 20.6 or newer. There is nothing to install.
 
 | Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/api/health` | Version, chain, treasury, relayer state, providers, token, credits |
+| `GET` | `/api/health` | Version, chain, treasury, relayer state, token, credits |
 | `GET` | `/api/jobs` | Public catalog with current prices |
 | `POST` | `/api/jobs/:item/quote` | `{ wallet, prompt }` → **402** with amount, `payTo`, `job_id` |
 | `POST` | `/api/jobs/:job_id/pay` | `{ method: "signature" \| "transfer" }` → status and `output` |
@@ -80,7 +80,7 @@ Node 20.6 or newer. There is nothing to install.
 | `GET` | `/api/receipt/:job_id` | Public receipt, anchored |
 | `GET` | `/api/feed` | Public feed of paid jobs, newest first (`?limit=1..50`) |
 
-`prompt` is required for `image`, `image-pro`, `video-5s` and `voice` (max 1,000 characters).
+`prompt` is required for `image`, `image-pro`, `video-5s` and `voice` (max 1,000 characters). `image` (a public URL) is required for `model-3d`, `remove-bg` and `upscale`.
 
 ### Paying by signature (no gas for the buyer)
 
@@ -140,28 +140,25 @@ No APY is promised, because credit is not yield: it is work, prepaid by the coun
 | `DONE_DATA_DIR` | `server/data` | Jobs, nonces, credits, delivered files |
 | `RELAYER_PRIVATE_KEY` | — | Without it the counter verifies but cannot settle |
 | `DONE_PUBLIC_URL` | `https://done.systems` | Base for delivered artifact URLs |
-| `DONE_IMAGE_PROVIDER` | `auto` | `auto` \| `fal` \| `pollinations` \| `off` |
-| `FAL_KEY` | — | fal.ai key: clean FLUX images, no watermark |
-| `DONE_PROVIDER_WEBHOOK` | — | Alternative: `POST {job_id,item,prompt}` → `{delivered,output}` |
 | `DONE_TOKEN_CA` | — | Token address; the site publishes it automatically |
 | `DONE_CREDITS_ENABLED` | off | Turns on staking, credits, redemption and epoch close |
 | `DONE_ADMIN_TOKEN` | — | Enables `/api/admin/*` with `x-done-admin` |
 
-Secrets belong in the environment, never in code or a committed `.env`.
+Generation is pluggable: the counter ships with built-in adapters plus a generic webhook (`DONE_PROVIDER_WEBHOOK`) for anything else. Secrets belong in the environment, never in code or a committed `.env`.
 
 ## Architecture
 
 ```
 server/
   server.js    HTTP, routes, jobs, receipts, anchors, credits API
-  catalog.js   prices, prompt rules, providers (fal / pollinations / webhook)
+  catalog.js   prices, prompt rules, provider adapters
   chain.js     JSON-RPC, USDG (EIP-3009), tx verification
   crypto.js    secp256k1, EIP-712, EIP-1559 signing
   credits.js   stakes, epochs, weights, balances, redemption
   staking.js   stake attestations + on-chain balance checks
   store.js     JSON persistence, atomic nonce/tx/spend claims
 scripts/
-  test.js      the 118-check suite
+  test.js      the 145-check suite
   epoch.js     weekly epoch close (systemd timer)
 site/          landing, docs, whitepaper — served by the same process
 ```
@@ -176,10 +173,6 @@ npm test
 
 Covers the EIP-712 domain and signature recovery against known vectors, the 402 quote shape, prompt rules, payment verification, nonce and tx reuse, the double-payment race, the daily cap, refunds, provider failure, artifact delivery, staking attestations, epoch math (exactly 25% of net revenue) and credit redemption — against a fake RPC and fake providers, so it runs offline.
 
-## Deployment
-
-One Node process behind nginx, TLS by certbot, `systemd` for the service and a weekly timer for the epoch close. The exact unit files and vhost are in [LAUNCH.md](LAUNCH.md).
-
 ## Links
 
 - Site — https://done.systems
@@ -187,8 +180,6 @@ One Node process behind nginx, TLS by certbot, `systemd` for the service and a w
 - Whitepaper — https://done.systems/whitepaper.html
 - X — https://x.com/DONESystems
 - Token — [`0xaf6e2d807616a51d9e44ee8a9520488d61b92eb2`](https://robinhoodchain.blockscout.com/token/0xaf6e2d807616a51d9e44ee8a9520488d61b92eb2)
-
-Planning notes (Spanish) live in `PROYECTO.md`, `LAUNCH.md` and `AGENTE.md`.
 
 ## License
 

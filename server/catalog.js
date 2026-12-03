@@ -66,6 +66,15 @@ const OR_KEY = String(process.env.OPENROUTER_API_KEY || '').trim();
 const OR_BASE = String(process.env.OPENROUTER_BASE || 'https://openrouter.ai/api/v1').replace(/\/+$/, '');
 const OR_MODEL_IMAGE = String(process.env.OPENROUTER_MODEL_IMAGE || 'google/gemini-nano-banana-2.1');
 
+/* Darkwoods — video (Kling/Seedance) pagado en USDG. Flujo: quote → generate → poll. */
+const DW_KEY = String(process.env.DONE_DARKWOODS_KEY || '').trim();
+const DW_BASE = String(process.env.DONE_DARKWOODS_BASE || 'https://api.darkwoods.ai/v1').replace(/\/+$/, '');
+const DW_VIDEO_MODEL = String(process.env.DONE_DARKWOODS_VIDEO_MODEL || 'seedance-2.0');
+const DW_VIDEO_RESOLUTION = String(process.env.DONE_DARKWOODS_VIDEO_RESOLUTION || '480p');
+const DW_VIDEO_ASPECT = String(process.env.DONE_DARKWOODS_VIDEO_ASPECT || '16:9');
+const DW_VIDEO_DURATION = Number(process.env.DONE_DARKWOODS_VIDEO_DURATION || 5);
+const DW_TIMEOUT_MS = Number(process.env.DONE_DARKWOODS_TIMEOUT_MS || 300000);
+
 const THREE_D_ITEMS = new Set(['model-3d']);
 /* Trabajos de medio (video, voz, quitar fondo, escalar) entregados por fal. */
 const MEDIA_ITEMS = new Set(['video-5s', 'voice', 'remove-bg', 'upscale']);
@@ -344,7 +353,50 @@ function mediaReadyFor(item) {
   if (item === 'voice') return Boolean(FAL_KEY) || edgeTtsReady();
   if (item === 'remove-bg') return Boolean(FAL_KEY) || rembgReady();
   if (item === 'upscale') return Boolean(FAL_KEY) || upscaleReady();
-  return Boolean(FAL_KEY); /* video-5s */
+  if (item === 'video-5s') return videoReady();
+  return Boolean(FAL_KEY);
+}
+
+/* Darkwoods video: quote → generate (async) → poll → download. */
+function videoReady() {
+  return Boolean(FAL_KEY) || Boolean(DW_KEY);
+}
+
+async function darkwoodsVideoBytes(job) {
+  if (!job || !job.prompt) throw new Error('prompt_required');
+  const genBody = {
+    model: DW_VIDEO_MODEL,
+    prompt: job.prompt,
+    duration: DW_VIDEO_DURATION,
+    resolution: DW_VIDEO_RESOLUTION,
+    aspect_ratio: DW_VIDEO_ASPECT,
+  };
+  const hdr = { 'content-type': 'application/json', authorization: 'Bearer ' + DW_KEY };
+  const q = await fetch(DW_BASE + '/media/quotes', { method: 'POST', headers: hdr, body: JSON.stringify(genBody), signal: AbortSignal.timeout(30000) });
+  if (!q.ok) throw new Error('dw_quote_http_' + q.status);
+  const qj = await q.json();
+  const quoteId = qj && qj.id;
+  if (!quoteId) throw new Error('dw_no_quote');
+  const g = await fetch(DW_BASE + '/videos/generations', { method: 'POST', headers: { ...hdr, prefer: 'respond-async' }, body: JSON.stringify({ ...genBody, quote_id: quoteId }), signal: AbortSignal.timeout(30000) });
+  if (!g.ok) throw new Error('dw_gen_http_' + g.status);
+  const gj = await g.json();
+  const jobId = gj && gj.id;
+  if (!jobId) throw new Error('dw_no_job');
+  const start = Date.now();
+  let st = gj;
+  for (;;) {
+    if (st && st.status === 'completed') break;
+    if (st && (st.status === 'failed' || st.status === 'canceled' || st.status === 'cancelled')) throw new Error('dw_failed');
+    if (Date.now() - start > DW_TIMEOUT_MS) throw new Error('dw_timeout');
+    await new Promise((r) => setTimeout(r, 5000));
+    const s = await fetch(DW_BASE + '/generations/' + jobId, { headers: { authorization: 'Bearer ' + DW_KEY }, signal: AbortSignal.timeout(20000) });
+    st = await s.json();
+  }
+  const content = await fetch(DW_BASE + '/generations/' + jobId + '/content', { headers: { authorization: 'Bearer ' + DW_KEY }, signal: AbortSignal.timeout(120000) });
+  if (!content.ok) throw new Error('dw_content_http_' + content.status);
+  const bytes = Buffer.from(await content.arrayBuffer());
+  if (!bytes.length) throw new Error('dw_empty');
+  return { bytes, type: 'video/mp4' };
 }
 
 async function edgeTtsBytes(prompt) {
@@ -437,9 +489,12 @@ async function mediaBytes(item, job) {
     if (upscaleReady()) return upscaleBytes(job.image);
     throw new Error('no_upscale_provider');
   }
-  if (!FAL_KEY) throw new Error('fal_not_configured');
-  const url = await falMediaOutput(item, job);
-  return downloadBytes(url, 120000);
+  if (item === 'video-5s') {
+    if (FAL_KEY) { const url = await falMediaOutput('video-5s', job); return downloadBytes(url, 120000); }
+    if (DW_KEY) return darkwoodsVideoBytes(job);
+    throw new Error('no_video_provider');
+  }
+  throw new Error('unknown_media_item');
 }
 
 /* ---------------- disponibilidad ---------------- */
@@ -518,7 +573,7 @@ module.exports = {
     get openrouter() { return Boolean(OR_KEY); },
     get webhook() { return Boolean(process.env.DONE_PROVIDER_WEBHOOK); },
     get image() { return imageProviderName(); },
-    get video() { return FAL_KEY ? FAL_MODEL_VIDEO : null; },
+    get video() { return FAL_KEY ? FAL_MODEL_VIDEO : (DW_KEY ? 'darkwoods/' + DW_VIDEO_MODEL : null); },
     get voice() { return FAL_KEY ? FAL_MODEL_VOICE : (edgeTtsReady() ? 'edge-tts' : null); },
     get remove_bg() { return FAL_KEY ? FAL_MODEL_REMBG : (rembgReady() ? 'rembg' : null); },
     get upscale() { return FAL_KEY ? FAL_MODEL_UPSCALE : (upscaleReady() ? 'lanczos-2x' : null); },
