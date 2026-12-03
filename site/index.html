@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DONE. — The job counter for AI agents</title>
+<meta name="description" content="Agents can think. They can't do. DONE is the counter where agents buy finished work — an image, a video, a voice, a 3D model — for pennies in USDG, with a receipt on Robinhood Chain.">
+<meta name="theme-color" content="#0c0b09">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DONE. — The job counter for AI agents">
+<meta property="og:description" content="One job, one price, paid in USDG. Work comes back done, and the receipt lives on-chain.">
+<meta property="og:image" content="assets/logo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://done.systems/">
+<link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/favicon-180.png?v=3">
+<link rel="stylesheet" href="assets/fonts.css?v=3">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+  :root{
+    --bg:#0c0b09; --bg2:#100e0b; --panel:#141210; --panel2:#191612;
+    --line:#2a2621; --line2:#3a342c;
+    --ink:#0a0908;
+    --cream:#e8e2d3; --cream-hi:#f7f2e4;
+    --muted:#a9a297; --dim:#7b7469;
+    --amber:#e0a03c; --amber-hi:#f3b95c; --amber-dim:rgba(224,160,60,.12); --green:#b2d63b;
+    --danger:#ed462d;
+    --c9:9px; --c14:14px;
+    --display:"Archivo",system-ui,sans-serif;
+    --sans:"Instrument Sans",system-ui,sans-serif;
+    --mono:"Chivo Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--amber);color:var(--ink)}
+  :focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+  .mono{font-family:var(--mono)}
+  .wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 28px}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--amber);color:var(--ink);padding:10px 16px;z-index:100}
+  .skip:focus{left:12px;top:12px}
+
+  /* ---------- chamfer ---------- */
+  .cut{
+    --c:var(--c14);position:relative;isolation:isolate;background:var(--line);
+    clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
+  }
+  .cut::before{
+    content:"";position:absolute;inset:1px;z-index:-1;background:var(--cut-bg,var(--panel));
+    clip-path:polygon(calc(var(--c) - 1px) 0,100% 0,100% calc(100% - var(--c) + 1px),calc(100% - var(--c) + 1px) 100%,0 100%,0 calc(var(--c) - 1px));
+  }
+
+  /* ---------- buttons ---------- */
+  .btn{
+    --c:var(--c9);display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    padding:12px 20px;font-family:var(--sans);font-weight:600;font-size:14.5px;letter-spacing:.01em;
+    cursor:pointer;border:0;background:transparent;color:var(--cream);white-space:nowrap;
+    clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
+    transition:background .18s,color .18s,transform .18s;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn-solid{background:var(--cream);color:var(--ink)}
+  .btn-solid:hover{background:var(--cream-hi)}
+  .btn-amber{background:var(--amber);color:var(--ink)}
+  .btn-amber:hover{background:var(--amber-hi)}
+  .btn-ghost{background:var(--line2);color:var(--cream)}
+  .btn-ghost::after{content:"";position:absolute}
+  .btn-ghost{position:relative;isolation:isolate;background:var(--line2)}
+  .btn-ghost::before{
+    content:"";position:absolute;inset:1px;z-index:-1;background:var(--bg);
+    clip-path:polygon(calc(var(--c) - 1px) 0,100% 0,100% calc(100% - var(--c) + 1px),calc(100% - var(--c) + 1px) 100%,0 100%,0 calc(var(--c) - 1px));
+  }
+  .btn-ghost:hover{background:var(--amber);color:var(--cream)}
+  .btn-ghost:hover::before{background:var(--bg2)}
+  .btn-sm{padding:8px 14px;font-size:13px;--c:7px}
+  .btn:disabled{opacity:.5;cursor:progress;transform:none}
+
+  /* ---------- header ---------- */
+  header{position:sticky;top:0;z-index:50;background:rgba(12,11,9,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:22px;height:68px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.03em;color:#fff}
+  .brand img{width:28px;height:28px;display:block}
+  .brand i{font-style:normal;color:var(--green)}
+  nav.links{display:flex;gap:24px;margin-left:auto;font-size:14px;color:var(--muted)}
+  nav.links a{transition:color .16s}
+  nav.links a:hover{color:var(--cream)}
+  .chip{
+    display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;color:var(--muted);
+    border:1px solid var(--line2);padding:7px 10px;--c:6px;
+  }
+  .chip b{color:var(--cream);font-weight:500}
+  .chk{color:var(--green);flex:0 0 auto;display:block}
+  .chip button{background:none;border:0;color:var(--dim);cursor:pointer;font-family:var(--mono);font-size:10.5px;padding:0 0 0 4px}
+  .chip button:hover{color:var(--amber)}
+
+  /* ---------- wallet ---------- */
+  .wwrap{position:relative;display:inline-flex}
+  .menu-toggle{display:none;background:none;border:1px solid var(--line2);color:var(--cream);width:40px;height:36px;font-size:15px;line-height:1;cursor:pointer;padding:0}
+  .menu-panel{display:block;position:absolute;left:0;right:0;top:100%;background:#0c0b09;border-bottom:1px solid var(--line);padding:6px 28px 14px;z-index:75;box-shadow:0 30px 60px -30px rgba(0,0,0,.95)}
+  .menu-panel[hidden]{display:none}
+  .menu-panel a{display:block;padding:13px 2px;border-bottom:1px solid var(--line);font-size:15px;color:var(--cream)}
+  .menu-panel a:last-child{border-bottom:0}
+  @media(max-width:1000px){ .menu-toggle{display:inline-flex;align-items:center;justify-content:center;margin-left:8px} }
+  .wallet{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;gap:8px}
+  .wallet .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);display:block;transition:background .2s,box-shadow .2s}
+  .wallet.on .dot{background:var(--green);box-shadow:0 0 9px rgba(178,214,59,.55)}
+  .wallet.wrong .dot{background:var(--amber);box-shadow:0 0 9px rgba(224,160,60,.5)}
+  .wmenu{position:absolute;right:0;top:calc(100% + 10px);min-width:236px;background:var(--panel);border:1px solid var(--line2);padding:6px;display:none;z-index:60;box-shadow:0 24px 50px -20px rgba(0,0,0,.9)}
+  .wmenu[data-open="true"]{display:block}
+  .wmenu .full{font-family:var(--mono);font-size:10.5px;color:var(--muted);word-break:break-all;padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+  .wmenu button,.wmenu a{display:flex;width:100%;align-items:center;gap:8px;padding:9px 10px;background:none;border:0;color:var(--cream);font-family:var(--sans);font-size:13px;text-align:left;cursor:pointer}
+  .wmenu button:hover,.wmenu a:hover{background:rgba(232,226,211,.06);color:var(--cream-hi)}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:var(--panel);border:1px solid var(--line2);color:var(--cream);font-size:13.5px;line-height:1.5;padding:12px 16px;max-width:min(92vw,430px);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:90;box-shadow:0 20px 40px -20px rgba(0,0,0,.9)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:1180px){ header .nav > .btn-solid{display:none} }
+  /* ---------- hero ---------- */
+  .hero{position:relative;padding:78px 0 0;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;inset:-10% -10% auto -10%;height:640px;pointer-events:none;
+    background:radial-gradient(620px 380px at 76% 42%,rgba(224,160,60,.16),transparent 66%);
+  }
+  .hero-grid{
+    position:absolute;inset:0;pointer-events:none;opacity:.55;
+    background-image:linear-gradient(rgba(232,226,211,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(232,226,211,.035) 1px,transparent 1px);
+    background-size:92px 92px;
+    mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 72%);
+    -webkit-mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 72%);
+  }
+  .hero-inner{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:52px;align-items:center;padding-bottom:64px}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:22px}
+  .kicker i{width:7px;height:7px;background:var(--amber);display:block;animation:blink 2.6s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+  h1{
+    font-family:var(--display);font-weight:700;font-size:clamp(34px,4.2vw,56px);line-height:1.04;letter-spacing:-.038em;
+    color:var(--cream-hi);text-wrap:balance;
+  }
+  .h1-lead{display:block;font-size:.42em;line-height:1.24;letter-spacing:-.02em;color:#8d8375;font-weight:600;margin-bottom:.55em;max-width:28ch}
+  .h1-punch{display:block}
+  h1 em{font-style:normal;color:var(--amber)}
+  h1 .thin{color:#7f7464}
+  h1 .amber{color:var(--amber)}
+  .lede{margin-top:24px;font-size:17.5px;color:var(--muted);max-width:520px}
+  .lede b{color:var(--cream);font-weight:600}
+  .hero-cta{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}
+  .hero-meta{display:flex;gap:14px;margin-top:26px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);flex-wrap:wrap}
+  .hero-meta span{display:flex;align-items:center;gap:8px}
+  .hero-meta b{color:var(--muted);font-weight:400}
+
+  /* ---------- receipt ---------- */
+  .hero-side{position:relative}
+  .ticket{
+    position:relative;background:var(--cream);color:#1c1813;padding:24px 24px 20px;
+    box-shadow:0 40px 90px -40px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.06);
+    background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.022) 0 1px,transparent 1px 4px);
+  }
+  .ticket-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:2px solid #1c1813}
+  .ticket-brand{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.04em}
+  .ticket-no{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#6a5f50}
+  .trow{display:flex;justify-content:space-between;gap:18px;padding:8px 0;border-bottom:1px dashed rgba(28,24,19,.22);font-family:var(--mono);font-size:11.5px}
+  .trow:last-of-type{border-bottom:0}
+  .trow span{color:#6a5f50;text-transform:uppercase;letter-spacing:.1em;font-size:10px;padding-top:1px}
+  .trow b{font-weight:500;text-align:right;word-break:break-all;color:#1c1813}
+  .trow b.amber{color:#a4661a}
+  .ticket-foot{margin-top:16px;padding-top:14px;border-top:2px dashed rgba(28,24,19,.35);display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .stamp{
+    font-family:var(--mono);font-weight:700;font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+    border:2px solid #b07a24;color:#9d6517;padding:8px 12px;transform:rotate(-1.6deg);white-space:nowrap;
+    background:rgba(176,122,36,.08);
+  }
+  .ticket.live .stamp{border-color:#8a5a12;color:#7d4f0d}
+  .ticket-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .ticket-live{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#8a7a63}
+  .hero-actions{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap;justify-content:flex-end}
+  .hero-note{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.04em;text-align:right}
+
+  /* ---------- ticker ---------- */
+  .ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;background:var(--bg2)}
+  .ticker-track{display:flex;width:max-content;animation:mq 46s linear infinite}
+  .ticker-track span{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);
+    padding:11px 0;white-space:nowrap;
+  }
+  .ticker-track span b{color:var(--amber);font-weight:400}
+  .ticker-track span i{color:#4a4238;font-style:normal;padding:0 18px}
+  @keyframes mq{to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){.ticker-track{animation:none}}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+  .stat{padding:20px 22px;border-right:1px solid var(--line)}
+  .stat:last-child{border-right:0}
+  .stat b{display:block;font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--cream-hi)}
+  .stat b.long{font-size:13.5px;line-height:1.35;letter-spacing:-.01em;padding-top:3px}
+  .stat span{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+
+  /* ---------- sections ---------- */
+  section{padding:92px 0 0;scroll-margin-top:88px}
+  .label{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:18px}
+  .label span{color:var(--amber)}
+  .label::before{content:"";width:26px;height:1px;background:var(--line2)}
+  h2{font-family:var(--display);font-weight:700;font-size:clamp(30px,3.5vw,46px);line-height:1.04;letter-spacing:-.035em;color:var(--cream-hi);text-wrap:balance}
+  .sub{margin-top:16px;color:var(--muted);max-width:620px;font-size:16.5px}
+  .sec-head{max-width:680px;margin-bottom:36px}
+
+  /* ---------- table ---------- */
+  .tbl-wrap{border:1px solid var(--line);background:var(--panel);overflow-x:auto}
+  .tbl-wrap::-webkit-scrollbar{height:8px}
+  .tbl-wrap::-webkit-scrollbar-thumb{background:var(--line2)}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:15px 20px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:400;background:var(--bg2)}
+  tr:last-child td{border-bottom:0}
+  tbody tr{transition:background .15s}
+  tbody tr:hover{background:rgba(232,226,211,.025)}
+  td.job{font-weight:600;color:var(--cream-hi);white-space:nowrap}
+  td.job code{font-family:var(--mono);font-size:10.5px;color:var(--dim);border:1px solid var(--line);padding:2px 6px;margin-left:9px;background:var(--bg2)}
+  td.delivers{color:var(--muted);font-size:14.5px}
+  td.price{font-family:var(--mono);color:var(--amber);white-space:nowrap;font-size:13.5px}
+  td.act{text-align:right;width:1%}
+  .row-btn{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--line2);background:transparent;padding:6px 11px;cursor:pointer;transition:.16s;white-space:nowrap;
+    clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);
+  }
+  .row-btn:hover{color:var(--ink);background:var(--amber);border-color:var(--amber)}
+
+  /* ---------- try ---------- */
+  .try{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px;align-items:start}
+  .card{padding:24px}
+  .card h3{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:-.01em;margin-bottom:4px}
+  .hint{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.04em;margin-bottom:18px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+  .field input,.field textarea{
+    width:100%;background:var(--bg);border:1px solid var(--line2);color:var(--cream);
+    padding:12px 13px;font-family:var(--mono);font-size:12.5px;transition:border-color .16s;
+  }
+  .field textarea{resize:vertical;min-height:68px;line-height:1.55}
+  .field input:focus,.field textarea:focus{outline:none;border-color:var(--amber)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chipjob{
+    font-family:var(--mono);font-size:11px;padding:7px 11px;border:1px solid var(--line2);background:var(--bg);
+    color:var(--muted);cursor:pointer;transition:.16s;
+    clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+  }
+  .chipjob:hover{color:var(--cream);border-color:#4a4238}
+  .chipjob[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .note{margin-top:16px;font-size:12.5px;color:var(--dim);line-height:1.6}
+
+  /* ---------- terminal ---------- */
+  .term{border:1px solid var(--line);background:var(--ink);overflow:hidden}
+  .term-bar{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--bg2)}
+  .term-bar .dots{display:flex;gap:5px}
+  .term-bar .dots i{width:8px;height:8px;background:#302a22;display:block;border-radius:50%}
+  .term-title{font-family:var(--mono);font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge{margin-left:auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border:1px solid var(--line2);color:var(--dim);white-space:nowrap}
+  .badge.ok{color:var(--amber);border-color:rgba(224,160,60,.45);background:var(--amber-dim)}
+  .badge.err{color:var(--danger);border-color:rgba(237,70,45,.4);background:rgba(237,70,45,.08)}
+  .term pre{margin:0;padding:16px;font-family:var(--mono);font-size:11.8px;line-height:1.65;color:#cfc7b8;overflow:auto;max-height:430px;min-height:300px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .term pre::-webkit-scrollbar{width:8px;height:8px}
+  .term pre::-webkit-scrollbar-thumb{background:var(--line2)}
+  .term-foot{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);background:var(--bg2)}
+  .term-foot .hint{margin:0;margin-right:auto}
+  .k{color:var(--amber)}
+  .s{color:#e9e2d2}
+  .n{color:var(--cream-hi)}
+  .b{color:var(--dim)}
+
+  /* ---------- steps ---------- */
+  .steps{border-top:1px solid var(--line)}
+  .step{display:grid;grid-template-columns:64px 1.1fr 1fr;gap:24px;padding:22px 0;border-bottom:1px solid var(--line);align-items:start}
+  .step .num{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.1em;padding-top:4px}
+  .step h3{font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:-.02em;color:var(--cream-hi)}
+  .step p{color:var(--muted);font-size:14.5px}
+  .step code{font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .flow{margin-top:22px;border:1px solid var(--line);background:var(--bg2);padding:14px 16px;font-family:var(--mono);font-size:11.5px;color:var(--dim);overflow-x:auto;white-space:nowrap}
+  .flow b{color:var(--cream);font-weight:500}
+  .flow i{font-style:normal;color:#4a4238;padding:0 8px}
+  .flow em{color:var(--amber);font-style:normal}
+
+  /* ---------- receipts ---------- */
+  .split{display:grid;grid-template-columns:1fr .95fr;gap:44px;align-items:center}
+  .prose p{color:var(--muted);margin-top:16px;max-width:500px;font-size:15.5px}
+  .prose .em{color:var(--cream);font-weight:600}
+  .anchor{padding:22px}
+  .anchor h4{display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:16px}
+  .arow{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px dashed var(--line2);font-family:var(--mono);font-size:11.5px}
+  .arow:last-of-type{border-bottom:0}
+  .arow span{color:var(--dim);text-transform:uppercase;font-size:9.5px;letter-spacing:.12em}
+  .arow b{color:var(--cream);font-weight:500;text-align:right;word-break:break-all}
+  .arow b.hi{color:var(--amber)}
+  .anchor-foot{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--dim);line-height:1.7}
+
+  /* ---------- agents ---------- */
+  .agents{display:grid;grid-template-columns:1.06fr .94fr;gap:26px;align-items:start}
+  .code{border:1px solid var(--line);background:var(--ink);overflow:hidden}
+  .code-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg2);font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+  .code-bar .sp{margin-left:auto}
+  .code pre{margin:0;padding:18px;font-family:var(--mono);font-size:11.6px;line-height:1.75;color:#cfc7b8;overflow:auto;white-space:pre}
+  .code .c{color:#6a6152}
+  .bullets{list-style:none;display:grid;gap:18px}
+  .bullets li{display:flex;gap:12px;font-size:14.5px;color:var(--muted);align-items:flex-start}
+  .bullets b{color:var(--cream);font-weight:600}
+  .tick{flex:0 0 18px;height:18px;display:grid;place-items:center;border:1px solid var(--green);color:var(--green);font-size:10px;margin-top:2px;font-family:var(--mono)}
+  .bullets .mono{color:var(--cream-hi);font-size:12.5px}
+
+  /* ---------- launch ---------- */
+  .launch{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  .launch .card{padding:24px}
+  .launch-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .launch-head h3{margin:0;font-size:18px}
+  .tag{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;padding:4px 7px;border:1px solid var(--line2);color:var(--dim)}
+  .tag.live{color:var(--amber);border-color:rgba(224,160,60,.45);background:var(--amber-dim)}
+  .tag.soon{color:#c9b28a;border-color:#4a4238}
+  .addr{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line2);padding:12px;font-family:var(--mono);font-size:12px;color:var(--cream);word-break:break-all}
+  .addr button{margin-left:auto;background:transparent;border:1px solid var(--line2);color:var(--muted);font-family:var(--mono);font-size:10px;padding:4px 8px;cursor:pointer;white-space:nowrap}
+  .addr button:hover{color:var(--amber);border-color:var(--amber)}
+  .checks{list-style:none;display:grid;gap:12px}
+  .checks li{display:flex;gap:10px;font-size:13.5px;color:var(--muted)}
+  .checks .mark{font-family:var(--mono);color:var(--dim);font-size:11px;margin-top:2px}
+  .checks .mark.yes{color:var(--green)}
+
+  /* ---------- faq ---------- */
+  .faq{max-width:860px;border-top:1px solid var(--line)}
+  .qa{border-bottom:1px solid var(--line)}
+  .qa summary{
+    cursor:pointer;list-style:none;display:flex;align-items:center;gap:14px;padding:18px 2px;
+    font-size:15.5px;font-weight:500;color:var(--cream-hi);transition:color .16s;
+  }
+  .qa summary::-webkit-details-marker{display:none}
+  .qa summary::after{content:"+";margin-left:auto;font-family:var(--mono);color:var(--amber);font-size:15px}
+  .qa[open] summary::after{content:"−"}
+  .qa summary:hover{color:var(--amber)}
+  .qa p{padding:0 2px 20px;color:var(--muted);font-size:14.5px;max-width:700px}
+
+  /* ---------- footer ---------- */
+  footer{margin-top:96px;border-top:1px solid var(--line);background:var(--bg2);padding:48px 0 56px}
+  .foot{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px}
+  .foot b{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:14px;font-weight:400}
+  .foot a{display:block;color:var(--muted);font-size:14px;padding:5px 0;transition:color .16s}
+  .foot a:hover{color:var(--amber)}
+  .foot .tagline{color:var(--muted);font-size:13.5px;max-width:280px;margin-top:12px}
+  .fine{margin-top:36px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.04em}
+
+  /* ---------- reveal ---------- */
+  html.js [data-reveal]{opacity:0;transform:translateY(12px);transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.2,.7,.2,1)}
+  html.js [data-reveal].in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    html.js [data-reveal]{opacity:1;transform:none}
+    html{scroll-behavior:auto}
+  }
+
+  /* ---------- responsive ---------- */
+  @media(max-width:1000px){
+    .hero-inner{grid-template-columns:1fr;gap:40px;padding-bottom:52px}
+    .hero-side{max-width:560px}
+    .try,.split,.agents,.launch{grid-template-columns:1fr}
+    .try .term{order:2}
+    .stats{grid-template-columns:1fr 1fr}
+    .stat:nth-child(2){border-right:0}
+    .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+    .step{grid-template-columns:52px 1fr;gap:14px}
+    .step p{grid-column:2}
+    .foot{grid-template-columns:1fr 1fr}
+    nav.links{display:none}
+    .wwrap{margin-left:auto}
+  }
+  @media(max-width:720px){
+    .wrap{padding:0 20px}
+    header .chip{display:none}
+    .nav{height:62px;gap:12px}
+    .hero{padding-top:44px}
+    .lede{font-size:16px}
+    .hero-actions{justify-content:flex-start}
+    .hero-note{text-align:left}
+    .hero-meta{gap:12px;font-size:9.5px;letter-spacing:.02em}
+    .nav > .btn{margin-left:auto}
+    .wwrap{margin-left:auto}
+    .nav > .btn-solid{display:none}
+    .ticket{padding:20px}
+    .trow{font-size:11px}
+    section{padding-top:66px}
+    td.delivers,th:nth-child(2){display:none}
+    td.job code{display:none}
+    th,td{padding:11px 10px}
+    td.job{font-size:14.5px}
+    td.price{font-size:12.5px}
+    .row-btn{padding:4px 7px;font-size:9px;letter-spacing:.06em}
+    .term pre{min-height:240px;font-size:11px}
+    .foot{grid-template-columns:1fr}
+    .fine{flex-direction:column;gap:8px}
+  }
+  .buybox{margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
+  .buybox .buy{width:100%;font-size:16px;padding:16px 20px;background:var(--green);color:#0c0b09;border-color:var(--green);font-weight:700}
+  .buybox .buy:hover{background:#c4e85c;border-color:#c4e85c}
+  .buybox .buy:disabled{opacity:.6;cursor:wait}
+  .paystatus{margin:10px 2px 0;font-size:13px;color:var(--muted);min-height:18px;line-height:1.45}
+  .paystatus.err{color:var(--amber)}
+  .paystatus.ok{color:var(--green)}
+  .buysteps{list-style:none;margin:14px 0 0;padding:0;font-size:13px;color:var(--muted)}
+  .buysteps li{padding:5px 0 5px 24px;position:relative}
+  .buysteps li:before{content:"○";position:absolute;left:4px;color:var(--line2)}
+  .buysteps li.done:before{content:"✓";color:var(--green)}
+  .buysteps li.done{color:var(--cream)}
+  .buysteps li.todo:before{content:"!";color:var(--amber)}
+  .need{margin-top:16px;padding:14px;border:1px solid var(--amber);background:rgba(224,160,60,.06);font-size:14px}
+  .need p{margin:0 0 8px}
+  .need .btn{margin:6px 8px 0 0}
+  .got{margin-top:16px;border:1px solid var(--line);background:var(--panel);padding:12px}
+  .got img{display:block;width:100%;max-width:420px;height:auto;margin:0 auto 10px;border:1px solid var(--line)}
+  .got-meta{font-size:13px;color:var(--muted);text-align:center}
+  .got-meta a{color:var(--green)}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="DONE home"><img src="assets/mark.svg?v=3" alt="" width="28" height="28">DONE<i>.</i></a>
+    <nav class="links" aria-label="Main">
+      <a href="#counter">Counter</a>
+      <a href="#how">How it works</a>
+      <a href="#receipts">Receipts</a>
+      <a href="docs.html">Docs</a>
+      <a href="whitepaper.html">Whitepaper</a>
+    </nav>
+    <span class="chip cut" style="--c:6px"><svg class="chk" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>0xe341…d2f3</b><button type="button" id="copyChip" title="Copy the full treasury address">copy</button></span>
+    <a class="btn btn-solid btn-sm" href="#try">Get a quote</a>
+    <div class="wwrap">
+      <button class="btn btn-ghost btn-sm wallet" id="walletBtn" type="button" aria-haspopup="menu" aria-expanded="false"><span class="dot" aria-hidden="true"></span><span id="walletLabel">Connect wallet</span></button>
+      <div class="wmenu" id="walletMenu" role="menu" aria-label="Wallet">
+        <div class="full" id="wAddr">—</div>
+        <button type="button" id="wCopy" role="menuitem">Copy address</button>
+        <a id="wExplorer" href="#" target="_blank" rel="noopener" role="menuitem">View on explorer</a>
+        <button type="button" id="wDisconnect" role="menuitem">Disconnect</button>
+      </div>
+    </div>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel">☰</button>
+  </div>
+  <div class="menu-panel" id="menuPanel" hidden>
+    <a href="#counter">The counter</a>
+    <a href="#how">How it works</a>
+    <a href="#receipts">Receipts</a>
+    <a href="docs.html">Docs</a>
+    <a href="whitepaper.html">Whitepaper</a>
+  </div>
+</header>
+
+<main id="main">
+<div class="hero">
+    <div class="wrap">
+    <div class="hero-inner">
+      <div>
+        <div class="kicker"><i></i> Robinhood Chain · 4663 · USDG</div>
+        <h1><span class="h1-lead">Every agent on this chain can think.</span><span class="h1-punch">None of them can <em>DO.</em></span></h1>
+        <p class="lede">DONE is the counter where AI agents buy <b>finished work</b> — an image, a video, a voice, a 3D model. One job, one price, paid in USDG. No subscription, no card, no human in the middle.</p>
+        <div class="hero-cta">
+          <a class="btn btn-solid" href="#try">Get a live quote</a>
+          <a class="btn btn-ghost" href="#how">How it works</a>
+        </div>
+        <div class="hero-meta">
+          <span><b>0</b> gas for the buyer</span>
+          <span><b>1</b> receipt per job</span>
+          <span><b>$0.01</b> from</span>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="ticket" id="ticket">
+          <div class="ticket-top">
+            <span class="ticket-brand">DONE.</span>
+            <span class="ticket-no" id="ticketNo">RECEIPT · SAMPLE</span>
+          </div>
+          <div class="trow"><span>job</span><b id="tJob">job_7f3a91c2de40b815</b></div>
+          <div class="trow"><span>item</span><b id="tItem">image</b></div>
+          <div class="trow"><span>amount</span><b id="tAmount">0.01 USDG</b></div>
+          <div class="trow"><span>pay to</span><b id="tPayTo" class="amber">0xe341…d2f3</b></div>
+          <div class="trow"><span>anchor</span><b id="tAnchor">0x444f4e45 01 8c1d…</b></div>
+          <div class="ticket-foot">
+            <span class="stamp" id="tStamp">sample</span>
+            <span class="ticket-side">
+              <span class="ticket-live" id="tLive">not a live quote</span>
+              <span class="ticket-live" id="tExpires">—</span>
+            </span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <span class="hero-note" id="ticketNote">sample values · press run for a real 402</span>
+          <button class="btn btn-ghost btn-sm" id="runQuote" type="button">Run a live quote</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="tickerTrack">
+      <span><b>one job</b> one price<i>/</i> no account<i>/</i> no gas<i>/</i> paid in USDG<i>/</i> receipt on-chain<i>/</i> work delivered<i>/</i></span>
+      <span><b>one job</b> one price<i>/</i> no account<i>/</i> no gas<i>/</i> paid in USDG<i>/</i> receipt on-chain<i>/</i> work delivered<i>/</i></span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b id="sChain">4663</b><span>chain id</span></div>
+      <div class="stat"><b id="sAsset">USDG</b><span>settlement asset</span></div>
+      <div class="stat"><b id="sMode" class="long">payments verified on-chain</b><span>before delivery</span></div>
+      <div class="stat"><b id="sCap">5</b><span>USDG daily cap</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- 01 · COUNTER -->
+  <section id="counter">
+    <div class="sec-head" data-reveal>
+      <div class="label"><span>01</span> The counter</div>
+      <h2>Fixed prices. Finished work.</h2>
+      <p class="sub">You don’t rent a server and you don’t pick a model. You ask for a result, and the counter hands it back done. Prices already include the counter’s margin.</p>
+    </div>
+    <div class="tbl-wrap" data-reveal>
+      <table>
+        <thead><tr><th>Job</th><th>You get back</th><th>Price</th><th></th></tr></thead>
+        <tbody id="catalogBody">
+          <tr><td class="job">One image <code>image</code></td><td class="delivers">1 image (PNG), generated from your text</td><td class="price">0.01 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="image">quote</button></td></tr>
+          <tr><td class="job">One image, pro <code>image-pro</code></td><td class="delivers">1 image (PNG), top quality model</td><td class="price">0.18 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="image-pro">quote</button></td></tr>
+          <tr><td class="job">One 5s video <code>video-5s</code></td><td class="delivers">1 video clip, 5 seconds, from text or image</td><td class="price">0.45 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="video-5s">quote</button></td></tr>
+          <tr><td class="job">One voice-over <code>voice</code></td><td class="delivers">1 audio file, up to 1,000 characters of text</td><td class="price">0.10 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="voice">quote</button></td></tr>
+          <tr><td class="job">Background removed <code>remove-bg</code></td><td class="delivers">Your image back with no background (PNG)</td><td class="price">0.03 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="remove-bg">quote</button></td></tr>
+          <tr><td class="job">Image upscaled <code>upscale</code></td><td class="delivers">Your image back, higher resolution</td><td class="price">0.01 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="upscale">quote</button></td></tr>
+          <tr><td class="job">One 3D model <code>model-3d</code></td><td class="delivers">1 3D model (GLB) from one image</td><td class="price">0.03 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="model-3d">quote</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 02 · TRY -->
+  <section id="try">
+    <div class="sec-head" data-reveal>
+      <div class="label"><span>02</span> Try it</div>
+      <h2>Ask for a price. Right here.</h2>
+      <p class="sub">This is the real API, not a mock. It creates a quote — nothing is charged, no wallet connection, no signature.</p>
+    </div>
+    <div class="try" data-reveal>
+      <div class="card cut" style="--cut-bg:var(--panel)">
+        <h3>Pick a job</h3>
+        <p class="hint">every job is fixed-price</p>
+        <div class="chips" id="jobChips" role="group" aria-label="Job">
+          <button class="chipjob" type="button" data-job="image" aria-pressed="true">image</button>
+          <button class="chipjob" type="button" data-job="image-pro" aria-pressed="false">image-pro</button>
+          <button class="chipjob" type="button" data-job="video-5s" aria-pressed="false">video-5s</button>
+          <button class="chipjob" type="button" data-job="voice" aria-pressed="false">voice</button>
+          <button class="chipjob" type="button" data-job="remove-bg" aria-pressed="false">remove-bg</button>
+          <button class="chipjob" type="button" data-job="upscale" aria-pressed="false">upscale</button>
+          <button class="chipjob" type="button" data-job="model-3d" aria-pressed="false">model-3d</button>
+        </div>
+
+        <div class="field" style="margin-top:20px">
+          <label for="wallet">Your wallet</label>
+          <input id="wallet" type="text" spellcheck="false" autocomplete="off" placeholder="0x… any address works for a quote">
+        </div>
+
+        <div class="field">
+          <label for="prompt">Prompt — what to generate · up to 1,000 characters</label>
+          <textarea id="prompt" maxlength="1000" placeholder="e.g. a green check on black, 1024px, product-shot lighting">a green check on black, 1024px, product-shot lighting</textarea>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-solid" id="quoteBtn" type="button">Request quote</button>
+          <button class="btn btn-ghost" id="demoWallet" type="button">Demo wallet</button>
+          <button class="btn btn-ghost" id="copyCurl" type="button">Copy cURL</button>
+        </div>
+        <div class="buybox" id="buyBox">
+          <button class="btn btn-solid buy" id="payBtn" type="button">Pay with USDG · get the file</button>
+          <p class="paystatus" id="payStatusLine" role="status" aria-live="polite"></p>
+          <ul class="buysteps" id="buySteps">
+            <li data-k="connect">1 · Connect your wallet</li>
+            <li data-k="network">2 · Network: Robinhood Chain</li>
+            <li data-k="funds">3 · USDG in that wallet</li>
+            <li data-k="deliver">4 · Receive the file</li>
+          </ul>
+          <div class="need" id="needFunds" hidden>
+            <p><b>You need USDG on Robinhood Chain.</b> Bridge USDC from any chain — it arrives as USDG — then press the button again.</p>
+            <p class="hint">You also need a little ETH there for gas: a few cents.</p>
+            <a class="btn btn-ghost btn-sm" href="https://across.to" target="_blank" rel="noopener">Open a bridge</a>
+            <button class="btn btn-ghost btn-sm" id="recheckBtn" type="button">I have USDG now</button>
+          </div>
+          <div class="got" id="payResult" hidden>
+            <img id="payImg" alt="Delivered work">
+            <div class="got-meta"><a id="payReceipt" href="#" target="_blank" rel="noopener">Receipt on explorer</a> · <span id="payStatus">delivered</span></div>
+          </div>
+        </div>
+
+        <p class="note">The quote lives 10 minutes and is bound to that wallet. The button above pays that amount of USDG from your wallet in one transaction and returns the file — no account, no card, no separate step.</p>
+      </div>
+
+      <div class="term">
+        <div class="term-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="term-title" id="demoTitle">POST /api/jobs/image/quote</span>
+          <span class="badge" id="demoBadge">ready</span>
+        </div>
+        <pre id="demoBody">POST /api/jobs/image/quote
+content-type: application/json
+
+{
+  "wallet": "0x…",
+  "prompt": "a green check on black, 1024px"
+}
+
+// Press “Request quote” to run it against this server.</pre>
+        <div class="term-foot">
+          <span class="hint" id="demoHint">nothing is charged</span>
+          <button class="btn btn-ghost btn-sm" id="copyJson" type="button">Copy JSON</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · HOW -->
+  <section id="how">
+    <div class="sec-head" data-reveal>
+      <div class="label"><span>03</span> How a job runs</div>
+      <h2>Three calls. That’s the product.</h2>
+      <p class="sub">No account, no password, no API key. The wallet is the account, the quote is the contract, the receipt is the proof.</p>
+    </div>
+    <div class="steps" data-reveal>
+      <div class="step">
+        <div class="num">01</div>
+        <h3>Ask for the result</h3>
+        <p>Pick a job and send the prompt: the text for the image, the line for the voice, the picture for the 3D. The counter answers 402 with the exact price. <code>POST /quote</code></p>
+      </div>
+      <div class="step">
+        <div class="num">02</div>
+        <h3>Pay pennies in USDG</h3>
+        <p>Sign an EIP-3009 authorization — no gas for the buyer — or send a plain transfer. A daily cap keeps every wallet on a leash, checked at settlement.</p>
+      </div>
+      <div class="step">
+        <div class="num">03</div>
+        <h3>Get it back done</h3>
+        <p>The work comes back with a receipt whose hash is anchored on Robinhood Chain. Anyone can check it without asking us. <code>GET /receipt</code></p>
+      </div>
+    </div>
+    <div class="flow" data-reveal><b>quote</b><i>→</i><em>402</em><i>→</i>pay EIP-3009<i>→</i>verify on-chain<i>→</i>settle<i>→</i><b>work</b><i>→</i>receipt anchored</div>
+  </section>
+
+  <!-- 04 · RECEIPTS -->
+  <section id="receipts">
+    <div class="split">
+      <div class="prose" data-reveal>
+        <div class="label"><span>04</span> The trust layer</div>
+        <h2>Don’t trust the work?<br>Check the receipt.</h2>
+        <p><span class="em">Every paid job leaves a receipt</span> whose hash is written into a transaction on Robinhood Chain. The data starts with <span class="mono" style="color:var(--amber)">0x444f4e45</span> — <span class="em">DONE</span> in ASCII — then a kind byte and the hash.</p>
+        <p>The anchor proves <span class="em">the payment happened</span>. Delivery state lives at <span class="mono" style="color:var(--amber)">/api/receipt/:job_id</span>, so a job that fails or is refunded says so in the open instead of disappearing.</p>
+        <p style="font-size:13.5px;color:var(--dim)">If the anchor isn’t there, the money never moved. The counter can’t lie about that, because it doesn’t keep the books — the chain does.</p>
+      </div>
+      <div class="anchor cut" style="--cut-bg:var(--panel)" data-reveal>
+        <h4>Anchor · decoded <span class="tag">sample</span></h4>
+        <div class="arow"><span>prefix</span><b class="hi">0x444f4e45</b></div>
+        <div class="arow"><span>kind</span><b>01 · payment</b></div>
+        <div class="arow"><span>hash</span><b>0x8c1d3a7f…4a2e</b></div>
+        <div class="arow"><span>chain</span><b>4663</b></div>
+        <div class="arow"><span>tx</span><b>0xab12…9f04</b></div>
+        <div class="anchor-foot">Input data of the anchor transaction. Open it on the explorer and read it yourself — no API key, no permission.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · AGENTS -->
+  <section id="agents">
+    <div class="sec-head" data-reveal>
+      <div class="label"><span>05</span> Built for machines</div>
+      <h2>An agent can buy work on its own.</h2>
+      <p class="sub">Give it a wallet under a daily cap and it buys inside the leash. Every cent leaves a public receipt — that’s the whole safety story.</p>
+    </div>
+    <div class="agents" data-reveal>
+      <div class="code">
+        <div class="code-bar">
+          <span>agent.sh</span>
+          <span class="sp"><button class="row-btn" type="button" id="copyCurl2">copy</button></span>
+        </div>
+        <pre><span class="c"># 1 · ask for a price</span>
+curl -sX POST /api/jobs/image/quote \
+  -H 'content-type: application/json' \
+  -d '{"wallet":"0xYourAgent","prompt":"a green check on black"}'
+<span class="c"># → 402 { accepts: [{ amount: "10000", payTo: "0x…" }], job_id }</span>
+
+<span class="c"># 2 · pay by signature, no gas</span>
+curl -sX POST /api/jobs/job_xxx/pay \
+  -H 'content-type: application/json' \
+  -d '{"method":"signature","authorization":{…},"signature":{…}}'
+<span class="c"># → 200 { status: "delivered", receipt: { hash, anchor_tx } }</span>
+
+<span class="c"># 3 · verify it yourself, forever</span>
+curl -s /api/receipt/job_xxx</pre>
+      </div>
+      <ul class="bullets">
+        <li><span class="tick">✓</span><span><b>No signup, no API key.</b> The wallet is the account; the quote is bound to it.</span></li>
+        <li><span class="tick">✓</span><span><b>A leash per wallet.</b> The daily cap is checked at settlement, atomically — quoting in bulk can’t outrun it.</span></li>
+        <li><span class="tick">✓</span><span><b>One payment, one job.</b> Nonces and transaction hashes are claimed before the chain is even asked, so a race can’t pay twice.</span></li>
+        <li><span class="tick">✓</span><span><b>Refunds are visible.</b> A paid job that can’t be delivered goes <span class="mono">refund_pending</span> → <span class="mono">refunded</span>, with the refund tx in the receipt.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 06 · LAUNCH -->
+  <section id="launch">
+    <div class="sec-head" data-reveal>
+      <div class="label"><span>06</span> Launch</div>
+      <h2>The counter is live. So is the token.</h2>
+      <p class="sub">What the token is for — published before launch, as promised. The token is participation in the counter. Holders who stake earn WORK CREDIT — 1 credit = $1 of finished work at this counter — funded by 25% of the counter's net revenue and distributed in weekly epochs. Every distribution lands in the public feed with its own receipt. No APY is promised, because credit is not yield: it is work, prepaid by the counter's own revenue. Phase 2 is live: the ledger runs, and every epoch closes in the public feed with its own receipt. No credits are claimable until an epoch closes.</p>
+    </div>
+    <div class="launch">
+      <div class="card cut" style="--cut-bg:var(--panel)" data-reveal>
+        <div class="launch-head"><h3>Project wallet</h3><span class="tag live">live</span></div>
+        <p class="hint" style="margin-bottom:14px">receives USDG payments at the counter — published here so nobody has to trust a screenshot</p>
+        <div class="addr"><svg class="chk" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="addrText">0xe3414d74274c613c2ef3a6990544590ce9a5d2f3</span><button type="button" id="copyAddr">copy</button></div>
+        <p class="note">Settles in USDG (Global Dollar, <span class="mono">0x5fc5…d168</span>) on Robinhood Chain (4663). Always copy it from here or the official docs.</p>
+      </div>
+      <div class="card cut" style="--cut-bg:var(--panel)" data-reveal>
+        <div class="launch-head"><h3>Token</h3><span class="tag live" id="tokenTag">live</span></div>
+        <div class="addr" id="tokenAddr" hidden style="margin-bottom:16px"><svg class="chk" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="tokenCa">—</span><button type="button" id="copyToken">copy</button></div>
+        <ul class="checks">
+          <li><span class="mark yes">✓</span><span>Live on Pons (Robinhood Chain). Contract <code>0xaf6e2d807616a51d9e44ee8a9520488d61b92eb2</code>.</span></li>
+          <li><span class="mark yes">✓</span><span>Contract published here and on the <a href="https://x.com/DONESystems" target="_blank" rel="noopener">official X</a> — trust only those two.</span></li>
+          <li><span class="mark">○</span><span>The contract prints its own supply; split and unlock terms are not published here until they are final.</span></li>
+          <li><span class="mark yes">✓</span><span>The counter’s revenue is real USDG, with or without a token.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 · FAQ -->
+  <section id="faq">
+    <div class="sec-head" data-reveal>
+      <div class="label"><span>07</span> Questions</div>
+      <h2>Fair questions.</h2>
+    </div>
+    <div class="faq" data-reveal>
+      <details class="qa"><summary>What do I need to buy a job?</summary><p>A wallet on Robinhood Chain with USDG in it. That’s all — no account, no card, no subscription. If you pay by signature you don’t even need gas, because the relayer submits the transaction.</p></details>
+      <details class="qa"><summary>What is USDG?</summary><p>USDG (Global Dollar) is a dollar stablecoin on Robinhood Chain. The contract is <span class="mono">0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168</span>, it has 6 decimals, and it supports EIP-3009 — which is what makes gasless payment-by-signature possible.</p></details>
+      <details class="qa"><summary>Is the token live?</summary><p>Yes. The contract is <code>0xaf6e2d807616a51d9e44ee8a9520488d61b92eb2</code> on Robinhood Chain, published here and on the <a href="https://x.com/DONESystems" target="_blank" rel="noopener">official X</a>. Nothing on this page promises a price, a return, or a supply.</p></details>
+      <details class="qa"><summary>Does the token do anything?</summary><p>It is participation, not a payment method — the counter charges USDG and always will. Staked tokens earn WORK CREDIT (see Launch), redeemable only for work at the counter. Utility was published before launch, as the whitepaper promised.</p></details>
+      <details class="qa"><summary>What if a job can’t be delivered?</summary><p>The job is marked <span class="mono">refund_pending</span> and is reviewed for refund; the USDG is returned manually to the paying wallet and the receipt then shows <span class="mono">refunded</span> with the refund transaction. Nothing is deleted or quietly re-labelled — the state is public.</p></details>
+      <details class="qa"><summary>How does the spend cap work?</summary><p>Every wallet has a daily cap (5 USDG by default). It’s checked at settlement, before anything is charged, and reservations are atomic — so quoting fifty jobs doesn’t let an agent spend past its leash. The cap resets at midnight UTC.</p></details>
+      <details class="qa"><summary>Can I use this from a script?</summary><p>Yes — plain HTTP + JSON, three calls. See the <a href="docs.html" style="color:var(--amber)">docs</a> for the full reference, including the EIP-3009 authorization shape and the transfer path.</p></details>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="/" style="font-size:17px"><img src="assets/mark.svg?v=3" alt="" width="24" height="24">DONE<i>.</i></a>
+        <p class="tagline">The job counter for AI agents. Robinhood Chain, paid in USDG, receipts on-chain.</p>
+      </div>
+      <div>
+        <b>Product</b>
+        <a href="#counter">The counter</a>
+        <a href="#how">How it works</a>
+        <a href="#receipts">Receipts</a>
+      </div>
+      <div>
+        <b>Developers</b>
+        <a href="docs.html">Docs</a>
+        <a href="docs.html#api">API reference</a>
+        <a href="docs.html#paying">How paying works</a>
+      </div>
+      <div>
+        <b>Project</b>
+        <a href="whitepaper.html">Whitepaper</a>
+        <a href="#launch">Launch</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://x.com/DONESystems" target="_blank" rel="noopener">X</a>
+        <a href="https://github.com/donesystems/done" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="fine">
+      <span>DONE. — prices include the counter’s margin. Nothing here is financial advice.</span>
+      <span>chain 4663 · asset USDG · <span id="footMode">payments verified on-chain</span></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var CATALOG = [
+    { id: 'image', name: 'One image', delivers: '1 image (PNG), generated from your text', price_usdg: 0.01 },
+    { id: 'image-pro', name: 'One image, pro', delivers: '1 image (PNG), top quality model', price_usdg: 0.18 },
+    { id: 'video-5s', name: 'One 5s video', delivers: '1 video clip, 5 seconds, from text or image', price_usdg: 0.45 },
+    { id: 'voice', name: 'One voice-over', delivers: '1 audio file, up to 1,000 characters of text', price_usdg: 0.10 },
+    { id: 'remove-bg', name: 'Background removed', delivers: 'Your image back with no background (PNG)', price_usdg: 0.03 },
+    { id: 'upscale', name: 'Image upscaled', delivers: 'Your image back, higher resolution', price_usdg: 0.01 },
+    { id: 'model-3d', name: 'One 3D model', delivers: '1 3D model (GLB) from one image', price_usdg: 0.03 }
+  ];
+  var TREASURY = '0xe3414d74274c613c2ef3a6990544590ce9a5d2f3';
+  var state = { job: 'image', lastJson: null, busy: false, ttl: 600 };
+  var $ = function (id) { return document.getElementById(id); };
+  var money = function (n) { return (Math.round(n * 1e6) / 1e6).toFixed(2); };
+  var short = function (a) { return a.slice(0, 6) + '…' + a.slice(-4); };
+
+  function esc(s) {
+    return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; });
+  }
+  function highlight(value) {
+    var text = esc(JSON.stringify(value, null, 2));
+    return text.replace(/("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (m) {
+      var cls = 'n';
+      if (/^"/.test(m)) cls = /:$/.test(m) ? 'k' : 's';
+      else if (/true|false|null/.test(m)) cls = 'b';
+      return '<span class="' + cls + '">' + m + '</span>';
+    });
+  }
+  function setBadge(el, status) {
+    el.className = 'badge ' + (status === 402 || (status >= 200 && status < 300) ? 'ok' : 'err');
+    el.textContent = status === 402 ? '402 · payment required' : String(status);
+  }
+  function curlFor(job, wallet, prompt) {
+    var body = { wallet: wallet || '0x000000000000000000000000000000000000dEaD' };
+    if (prompt) body.prompt = prompt;
+    return 'curl -sX POST ' + location.origin + '/api/jobs/' + job + '/quote \\\n' +
+      "  -H 'content-type: application/json' \\\n" +
+      "  -d '" + JSON.stringify(body) + "'";
+  }
+  async function copyText(text, btn, done) {
+    try {
+      await navigator.clipboard.writeText(text);
+      var old = btn.textContent;
+      btn.textContent = done || 'copied';
+      setTimeout(function () { btn.textContent = old; }, 1400);
+    } catch (e) { btn.textContent = 'failed'; }
+  }
+
+  /* ---- catálogo ---- */
+  function renderCatalog(list) {
+    var body = $('catalogBody');
+    if (!body || !list || !list.length) return;
+    body.innerHTML = list.map(function (j) {
+      return '<tr><td class="job">' + esc(j.name) + ' <code>' + esc(j.id) + '</code></td>' +
+        '<td class="delivers">' + esc(j.delivers) + '</td>' +
+        '<td class="price">' + money(j.price_usdg) + ' USDG</td>' +
+        '<td class="act"><button class="row-btn" type="button" data-quote="' + esc(j.id) + '">quote</button></td></tr>';
+    }).join('');
+  }
+
+  /* ---- recibo del hero ---- */
+  function fillTicket(q, itemId) {
+    var a = q.accepts && q.accepts[0];
+    if (!a) return;
+    $('tJob').textContent = q.job_id;
+    $('tItem').textContent = itemId;
+    $('tAmount').textContent = money(Number(a.amount) / 1e6) + ' USDG';
+    $('tPayTo').textContent = short(a.payTo);
+    $('tAnchor').textContent = '— pending';
+    $('ticketNo').textContent = 'QUOTE · LIVE';
+    $('tStamp').textContent = '402 · quoted';
+    var mins = Math.max(1, Math.round((q.expires_at - Date.now() / 1000) / 60));
+    $('tLive').textContent = 'live from this server';
+    $('tExpires').textContent = 'expires in ' + mins + ' min';
+    $('ticketNote').textContent = 'live quote · nothing charged';
+    $('ticket').classList.add('live');
+  }
+
+  /* ---- health ---- */
+  fetch('/api/health').then(function (r) { return r.json(); }).then(function (h) {
+    if (!h || !h.ok) return;
+    $('sCap').textContent = String(h.daily_cap_usdg);
+    if (h.token && h.token.ca) {
+      var ca = String(h.token.ca);
+      $('tokenCa').textContent = ca;
+      $('tokenAddr').hidden = false;
+      $('tokenTag').className = 'tag live';
+      $('tokenTag').textContent = 'live';
+      $('copyToken').addEventListener('click', function () { copyText(ca, this); });
+    }
+    $('sChain').textContent = String(h.chain);
+    if (h.treasury) TREASURY = h.treasury;
+    if (h.quote_ttl_s) state.ttl = h.quote_ttl_s;
+  }).catch(function () {});
+
+  /* ---- catálogo live ---- */
+  fetch('/api/jobs').then(function (r) { return r.json(); }).then(function (d) {
+    if (d && d.jobs && d.jobs.length) { CATALOG = d.jobs; renderCatalog(CATALOG); }
+  }).catch(function () {});
+  renderCatalog(CATALOG);
+
+  /* ---- selección ---- */
+  function requestPreview(id) {
+    return 'POST /api/jobs/' + id + '/quote\n' +
+      'content-type: application/json\n\n' +
+      '{\n  "wallet": "0x…",\n  "prompt": "a green check on black, 1024px"\n}\n\n' +
+      '// Press “Request quote” to run it against this server.';
+  }
+  function selectJob(id) {
+    state.job = id;
+    var chips = document.querySelectorAll('[data-job]');
+    for (var i = 0; i < chips.length; i++) chips[i].setAttribute('aria-pressed', chips[i].getAttribute('data-job') === id ? 'true' : 'false');
+    $('demoTitle').textContent = 'POST /api/jobs/' + id + '/quote';
+    if (!state.busy) {
+      state.lastJson = null;
+      $('demoBody').textContent = requestPreview(id);
+      $('demoBadge').className = 'badge';
+      $('demoBadge').textContent = 'ready';
+      $('demoHint').textContent = 'nothing is charged';
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-job],[data-quote]') : null;
+    if (!t) return;
+    var id = t.getAttribute('data-job') || t.getAttribute('data-quote');
+    if (!id) return;
+    selectJob(id);
+    if (t.hasAttribute('data-quote')) {
+      document.getElementById('try').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(function () { try { $('quoteBtn').focus({ preventScroll: true }); } catch (err) { $('quoteBtn').focus(); } }, 420);
+    }
+  });
+
+  /* ---- quote ---- */
+  async function runQuote(job, wallet, prompt, bodyEl, badgeEl) {
+    var payload = { wallet: wallet };
+    if (prompt) payload.prompt = prompt;
+    if (badgeEl) { badgeEl.className = 'badge'; badgeEl.textContent = '…'; }
+    if (bodyEl) bodyEl.textContent = '// requesting…';
+    try {
+      var res = await fetch('/api/jobs/' + job + '/quote', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      var data = await res.json().catch(function () { return { error: 'invalid_response' }; });
+      state.lastJson = data;
+      if (bodyEl) bodyEl.innerHTML = highlight(data);
+      if (badgeEl) setBadge(badgeEl, res.status);
+      return { status: res.status, data: data };
+    } catch (err) {
+      var fail = { error: 'network_error', detail: String(err && err.message || err) };
+      if (bodyEl) bodyEl.textContent = '// could not reach the counter\n' + JSON.stringify(fail, null, 2);
+      if (badgeEl) { badgeEl.className = 'badge err'; badgeEl.textContent = 'offline'; }
+      return { status: 0, data: fail };
+    }
+  }
+
+  $('runQuote').addEventListener('click', async function () {
+    this.disabled = true;
+    var r = await runQuote('image', '0x000000000000000000000000000000000000dEaD', 'a green check on black, 1024px', null, null);
+    if (r.status === 402) fillTicket(r.data, 'image');
+    else $('ticketNote').textContent = 'counter unavailable · ' + (r.data.error || r.status);
+    this.disabled = false;
+  });
+
+  $('demoWallet').addEventListener('click', function () {
+    var hex = '0123456789abcdef';
+    var out = '0x';
+    for (var i = 0; i < 40; i++) out += hex[Math.floor(Math.random() * 16)];
+    $('wallet').value = out;
+    $('wallet').focus();
+  });
+
+  $('quoteBtn').addEventListener('click', async function () {
+    var wallet = ($('wallet').value || '').trim();
+    var prompt = ($('prompt').value || '').trim();
+    if (!/^0x[0-9a-fA-F]{40}$/.test(wallet)) {
+      $('demoBody').innerHTML = '<span class="b">// paste a wallet first (0x + 40 hex characters)\n// or press “Demo wallet”.</span>';
+      $('demoBadge').className = 'badge err';
+      $('demoBadge').textContent = 'wallet?';
+      $('wallet').focus();
+      return;
+    }
+    this.disabled = true;
+    state.busy = true;
+    var r = await runQuote(state.job, wallet, prompt, $('demoBody'), $('demoBadge'));
+    state.busy = false;
+    if (r.status === 402) { fillTicket(r.data, state.job); $('demoHint').textContent = 'quote created · nothing charged'; }
+    else if (r.status === 503) $('demoHint').textContent = 'treasury not configured on this server';
+    else $('demoHint').textContent = 'response from the counter';
+    this.disabled = false;
+  });
+
+  $('copyCurl').addEventListener('click', function () {
+    var wallet = ($('wallet').value || '').trim();
+    copyText(curlFor(state.job, wallet, ($('prompt').value || '').trim()), this);
+  });
+  $('copyCurl2').addEventListener('click', function () {
+    copyText('curl -sX POST ' + location.origin + '/api/jobs/image/quote \\\n  -H \'content-type: application/json\' \\\n  -d \'{"wallet":"0xYourAgent","prompt":"a green check on black"}\'', this);
+  });
+  $('copyJson').addEventListener('click', function () {
+    if (!state.lastJson) { this.textContent = 'nothing yet'; setTimeout(function () { $('copyJson').textContent = 'Copy JSON'; }, 1200); return; }
+    copyText(JSON.stringify(state.lastJson, null, 2), this, 'Copied');
+  });
+  $('copyAddr').addEventListener('click', function () { copyText($('addrText').textContent.trim(), this); });
+  $('copyChip').addEventListener('click', function () { copyText(TREASURY, this); });
+
+  /* ---- reveal ---- */
+  var reveal = document.querySelectorAll('[data-reveal]');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    for (var i = 0; i < reveal.length; i++) io.observe(reveal[i]);
+  } else {
+    for (var j = 0; j < reveal.length; j++) reveal[j].classList.add('in');
+  }
+
+  /* ---- menu móvil ---- */
+  var mt = document.getElementById('menuToggle');
+  var mp = document.getElementById('menuPanel');
+  if (mt && mp) {
+    var closeMenu = function () { mp.hidden = true; mt.setAttribute('aria-expanded', 'false'); };
+    mt.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var willOpen = mp.hidden;
+      mp.hidden = !willOpen;
+      mt.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    mp.addEventListener('click', function (e) { if (e.target.tagName === 'A') closeMenu(); });
+    document.addEventListener('click', function (e) {
+      if (!mp.hidden && !mp.contains(e.target) && e.target !== mt) closeMenu();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mp.hidden) closeMenu(); });
+  }
+})();
+</script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/wallet.js?v=3" defer></script>
+<script src="assets/pay.js?v=4" defer></script>
+<script src="assets/bg.js?v=3" defer></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

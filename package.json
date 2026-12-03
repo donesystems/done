@@ -1,0 +1,17 @@
+{
+  "name": "done-counter",
+  "version": "2.0.0",
+  "private": true,
+  "description": "DONE — the job counter for AI agents. Pay-per-job in USDG on Robinhood Chain, receipts anchored on-chain.",
+  "main": "server/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --env-file=.env server/server.js",
+    "test": "node scripts/test.js"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "license": "UNLICENSED"
+}

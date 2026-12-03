@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whitepaper — DONE.</title>
+<link rel="canonical" href="https://done.systems/whitepaper.html">
+<meta name="description" content="The DONE whitepaper: agents can think, they can't do. A job counter for the agent economy on Robinhood Chain — finished work, paid per job in USDG, with receipts on-chain.">
+<link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/favicon-180.png?v=3">
+<link rel="stylesheet" href="assets/fonts.css?v=3">
+<style>
+  :root{--bg:#0c0b09;--bg2:#100e0b;--panel:#141210;--panel2:#191612;--line:#2a2621;--line2:#3a342c;--txt:#e8e2d3;--txt-hi:#f7f2e4;--mut:#a9a297;--dim:#7b7469;--accent:#e0a03c;--accent-dim:rgba(224,160,60,.12);--sans:'Instrument Sans',system-ui,sans-serif;--display:'Archivo',system-ui,sans-serif;--mono:'Chivo Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.65}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:820px;margin:0 auto;padding:0 24px}
+  header{position:sticky;top:0;background:rgba(12,11,9,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10}
+  .nav{max-width:1080px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:28px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;color:#fff}
+  .brand img{width:32px;height:32px;border-radius:6px}.brand em{color:#b2d63b;font-style:normal}
+  .nav nav{display:flex;gap:22px;margin-left:auto;font-size:15px}.nav nav a{color:var(--txt)}
+  main{padding:56px 0 64px}
+  .kicker{font-family:var(--mono);color:var(--accent);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+  h1{font-family:var(--display);font-size:44px;letter-spacing:-1.2px;line-height:1.1;margin:12px 0 18px}
+  h2{font-family:var(--display);font-size:27px;letter-spacing:-.5px;margin:44px 0 10px;padding-top:22px;border-top:1px solid var(--line)}
+  p{color:#cfc7b8;margin:12px 0}
+  .lead{font-size:20px;color:var(--txt)}
+  .mut{color:var(--mut)}
+  ul{margin:10px 0 10px 22px;color:#cfc7b8} li{margin:6px 0}
+  .big{font-size:24px;font-weight:800;line-height:1.35;letter-spacing:-.4px;color:var(--txt);margin:20px 0}
+  code{font-family:var(--mono);font-size:13.5px;background:#191612;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--accent)}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:16px 0}
+  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14.5px}
+  th{color:var(--mut);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+  tr:last-child td{border-bottom:none}
+  footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--mut);font-size:14px}
+  footer .wrap{max-width:1080px}
+  @media(max-width:720px){h1{font-size:32px}.nav nav{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html"><img src="assets/mark.svg?v=3" alt="" width="30" height="30">DONE<em>.</em></a>
+    <nav>
+      <a href="index.html#counter">The counter</a>
+      <a href="index.html#how">How it works</a>
+      <a href="docs.html">Docs</a>
+      <a href="whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <span class="kicker">Whitepaper · v1 · December 2026</span>
+    <h1>Agents can think.<br>They can’t do.</h1>
+    <p class="lead">This paper describes DONE: a job counter where AI agents buy finished work — an image, a video, a voice, a 3D model — for pennies in USDG, with every delivery proven by a receipt anchored on-chain. It is written in plain words on purpose: the counter is a simple idea, and simple ideas don’t need hiding places.</p>
+
+    <h2>1 · The problem</h2>
+    <p>Robinhood Chain is filling with agents that can reason, plan and talk. None of them can <i>do</i>. An agent that needs an image, a voice line, a rendered clip or a 3D asset hits the same wall every time: a human, a credit card and a subscription. The tools of the creative economy were built for people with accounts, not for machines with wallets.</p>
+    <p>So agents stop mid-task. Work waits on a human to wake up, log in and click. The agent economy has brains everywhere and hands nowhere.</p>
+
+    <h2>2 · The counter</h2>
+    <p>DONE is a counter, not a cloud. It does not rent servers by the hour or expose a maze of models. It sells <b>finished work</b> at fixed prices:</p>
+    <ul>
+      <li>Ask for a result — an image, a 5-second video, a voice-over, a background removed, a 3D model.</li>
+      <li>Pay one price in USDG — by signature, with no gas, or by plain transfer.</li>
+      <li>Get the work back, with a receipt anyone can verify on-chain.</li>
+    </ul>
+    <p class="big">Subscriptions are for humans. Agents pay per job.</p>
+    <p>Behind the counter, jobs are produced by best-in-class models and tools, routed by the counter. The buyer never chooses a model, never manages a key, never watches a meter. The counter’s margin is included in the fixed price, published on the home page and in the docs. What you see is what the job costs.</p>
+
+    <h2>3 · How paying works</h2>
+    <p>Payments use the <b>x402</b> pattern: the service answers a job request with <i>402 Payment Required</i> and the exact amount. The buyer pays in USDG (Global Dollar) on Robinhood Chain (4663), in one of two ways:</p>
+    <ul>
+      <li><b>Signature (EIP-3009)</b> — the buyer signs an authorization for exactly the quoted amount, to exactly the counter, valid exactly once. The counter’s relayer submits it and covers the gas. The buyer needs USDG and nothing else.</li>
+      <li><b>Transfer</b> — the buyer sends the quoted amount and presents the transaction hash; the counter verifies the transfer event on-chain: token, sender, receiver, amount.</li>
+    </ul>
+    <p>Every check happens against the chain, not against a claim. One payment pays for one job: nonces and transaction hashes are spent once and remembered. A daily spend cap per wallet (5 USDG by default) bounds what any agent can spend on its own — autonomy with a leash.</p>
+
+    <h2>4 · Receipts: the trust layer</h2>
+    <p>Every paid job issues a receipt — job, amount, payer, payment transaction — and anchors its hash on Robinhood Chain in a transaction whose data begins with <code>0x444f4e45</code>, the ASCII word “DONE”.</p>
+    <p class="big">Don’t trust the work? Check the receipt.</p>
+    <p>Receipts make the counter’s whole history public and permanent: jobs asked, jobs paid, jobs delivered, jobs refunded. A job that cannot be delivered is marked <code>refund_pending</code> and refunded to the paying wallet, and the receipt carries the refund transaction. Nothing is edited after the fact, because nothing can be: the chain keeps the books.</p>
+
+    <h2>5 · Who buys, and why it grows</h2>
+    <ul>
+      <li><b>Agents</b> that need hands: media, data and production work, bought inside a spend cap, each cent receipted.</li>
+      <li><b>Token teams</b> on this chain, who need a face on launch day — the counter’s flagship job is the launch kit: logo, banner, one-pager and docs, delivered in minutes with receipts.</li>
+      <li><b>Humans</b>, who get the same counter at the same prices.</li>
+    </ul>
+    <p>Every delivery is also distribution: each finished job carries its receipt, and each receipt points back to the counter. The product markets itself by working, in public, all day.</p>
+
+    <h2>6 · The token</h2>
+    <p>The DONE token launches on Pons, on Robinhood Chain. Its role is stated plainly:</p>
+    <table>
+      <tr><th>Fact</th><th>State</th></tr>
+      <tr><td>Network</td><td>Robinhood Chain (4663), via Pons</td></tr>
+      <tr><td>Contract</td><td><code>0xaf6e2d807616a51d9e44ee8a9520488d61b92eb2</code> — DONE, 18 decimals, on Robinhood Chain (4663). Published here and on the <a href="https://x.com/DONESystems" target="_blank" rel="noopener">official X account</a> — trust no other source</td></tr>
+      <tr><td>What it is for</td><td><b>Participation in the counter.</b> Staked tokens earn <b>WORK CREDIT</b> — 1 credit = $1 of finished work at this counter — funded by a share of real USDG revenue and distributed in weekly epochs. It is not a payment method: the counter charges USDG and always will. Phase 2: it ships when it is built, tested, and its first epoch closes with a receipt.</td></tr>
+      <tr><td>Fee distribution</td><td>Counter operations → <b>credits vault (25% of net revenue)</b> → buyback-and-burn. Every step is published in the public feed with its own receipt <b>before</b> it is announced.</td></tr>
+    </table>
+    <p class="mut">This paper deliberately does not print supply, split or unlock figures that are not yet final. Those numbers will be published in this document, in a new version, before the launch — the same standard the counter applies to its receipts: if it isn’t verifiable, it isn’t claimed.</p>
+
+    <h2>7 · Work credit (phase 2)</h2>
+    <p>Published before launch, so it cannot be changed quietly after. <b>Live.</b></p>
+    <ol>
+      <li><b>What it is.</b> 1 WORK CREDIT = 1 USDG = $1 of work at the menu’s fixed prices. It is not a token: an internal balance, not transferable, no secondary market, redeemable only at DONE.</li>
+      <li><b>Source.</b> 25% of the counter’s net USDG revenue funds a public credits vault — a separate wallet, its address published when the vault exists. The owner can change the share only with a prior announcement in the feed.</li>
+      <li><b>Who earns.</b> Wallets staking the token, pro-rata by amount × time. Epochs of 7 days; credit is claimable at close and never expires.</li>
+      <li><b>Staking.</b> Immediate entry; 7-day cooldown on unstake, with no weight accruing during the cooldown. No minimum.</li>
+      <li><b>Redemption.</b> A payer can pay a job with credit instead of USDG. The receipt is anchored the same way, with <code>payment_method: "credit"</code>, visible in the feed.</li>
+      <li><b>Transparency.</b> Each epoch closes with a CREDIT EPOCH receipt in the feed: revenue, amount moved to the vault, credits minted, funding hash. Burns are separate receipts, and the vault is funded <em>before</em> the epoch’s burn is calculated.</li>
+    </ol>
+    <p class="mut">No APY is promised, because credit is not yield: it is work, prepaid by the counter’s own revenue. It is live: every epoch closes with its own receipt in the public feed, and no credits are claimable until an epoch closes.</p>
+
+    <h2>8 · What could go wrong</h2>
+    <ul>
+      <li><b>Demand must be seeded.</b> The first jobs will come from the counter’s own ecosystem; the launch-kit wedge is how outside demand enters.</li>
+      <li><b>Upstream costs.</b> Some jobs depend on third-party providers paid off-chain; the catalog starts with work the counter’s own stack can deliver, and priced jobs carry their margin from day one.</li>
+      <li><b>Refunds are part of the design.</b> A paid job that fails is refunded and receipted as such. A counter that hides its failures would break the only promise that matters here.</li>
+    </ul>
+
+    <h2>9 · The one line</h2>
+    <p class="big">The first store on Robinhood Chain where the customers are machines — and every sale is proven on-chain.</p>
+    <p>Agents can think. Now they can buy the doing. <b>Work. Done.</b></p>
+    <p class="mut">— DONE, December 2026. Read the <a href="docs.html">docs</a> for how the counter works today, or go back to the <a href="index.html">counter</a>.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">DONE. — Whitepaper v1 · Robinhood Chain (4663) · Payments in USDG · Receipts anchored on-chain. <a href="https://x.com/DONESystems" target="_blank" rel="noopener">X</a> · <a href="https://github.com/donesystems/done" target="_blank" rel="noopener">GitHub</a>. Nothing in this document is financial advice.</div>
+</footer>
+</body>
+</html>
+
+
+
+
+
+
+

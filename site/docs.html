@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs — DONE.</title>
+<link rel="canonical" href="https://done.systems/docs.html">
+<meta name="description" content="DONE documentation: the counter, jobs and prices, how paying works, receipts, spend caps and the API reference.">
+<link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/favicon-180.png?v=3">
+<link rel="stylesheet" href="assets/fonts.css?v=3">
+<style>
+  :root{--bg:#0c0b09;--bg2:#100e0b;--panel:#141210;--panel2:#191612;--line:#2a2621;--line2:#3a342c;--txt:#e8e2d3;--txt-hi:#f7f2e4;--mut:#a9a297;--dim:#7b7469;--accent:#e0a03c;--accent-dim:rgba(224,160,60,.12);--sans:'Instrument Sans',system-ui,sans-serif;--display:'Archivo',system-ui,sans-serif;--mono:'Chivo Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.6}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{position:sticky;top:0;background:rgba(12,11,9,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10}
+  .nav{display:flex;align-items:center;gap:28px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;color:#fff}
+  .brand img{width:32px;height:32px;border-radius:6px}.brand em{color:#b2d63b;font-style:normal}
+  .nav nav{display:flex;gap:22px;margin-left:auto;font-size:15px}.nav nav a{color:var(--txt)}
+  .layout{display:grid;grid-template-columns:230px 1fr;gap:40px;padding:40px 0 64px}
+  aside{position:sticky;top:88px;align-self:start}
+  aside a{display:block;color:var(--mut);padding:5px 0;font-size:15px}
+  aside a:hover{color:var(--accent);text-decoration:none}
+  aside b{display:block;margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--txt)}
+  main{min-width:0}
+  h1{font-family:var(--display);font-size:38px;letter-spacing:-1px;margin-bottom:8px}
+  h2{font-family:var(--display);font-size:26px;letter-spacing:-.5px;margin:40px 0 10px;padding-top:16px;border-top:1px solid var(--line)}
+  h2:first-of-type{border-top:none;padding-top:0}
+  p{color:#cfc7b8;margin:10px 0;max-width:720px}
+  .mut{color:var(--mut)}
+  ul{margin:10px 0 10px 22px;color:#cfc7b8} li{margin:5px 0}
+  code{font-family:var(--mono);font-size:13.5px;background:#191612;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--accent)}
+  .mono{font-family:var(--mono);font-size:13.5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;overflow-x:auto;white-space:pre;color:#cfc7b8;margin:14px 0}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0}
+  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14.5px}
+  th{color:var(--mut);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+  tr:last-child td{border-bottom:none}
+  td.price{font-family:var(--mono);color:var(--accent);white-space:nowrap}
+  .note{border:1px solid var(--accent);border-radius:10px;padding:14px 18px;color:#cfc7b8;margin:16px 0;max-width:720px}
+  footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--mut);font-size:14px}
+  @media(max-width:820px){.layout{grid-template-columns:1fr}aside{position:static}.nav nav{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="assets/mark.svg?v=3" alt="" width="30" height="30">DONE<em>.</em></a>
+    <nav>
+      <a href="index.html#counter">The counter</a>
+      <a href="index.html#how">How it works</a>
+      <a href="docs.html">Docs</a>
+      <a href="whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <aside>
+    <b>Start</b>
+    <a href="#quickstart">Quickstart</a>
+    <a href="#live">What is live</a>
+    <a href="#jobs">Jobs and prices</a>
+    <b>Paying</b>
+    <a href="#paying">How paying works</a>
+    <a href="#signature">Pay with a signature</a>
+    <a href="#transfer">Pay with a transfer</a>
+    <a href="#cap">Spend cap</a>
+    <a href="#receipts">Receipts</a>
+    <b>Reference</b>
+    <a href="#api">API reference</a>
+    <a href="#credits">Work credits</a>
+    <a href="#errors">Errors, limits, retries</a>
+    <a href="#faq">FAQ</a>
+  </aside>
+
+  <main>
+    <h1>Docs</h1>
+    <p class="mut">Everything about the counter, in plain words. If a word here and the service disagree, the service is wrong and the status page is the truth.</p>
+
+    <h2 id="quickstart">Quickstart</h2>
+    <p>Three calls are the whole product:</p>
+    <div class="mono">1 · POST /api/jobs/image/quote     { "wallet": "0xYourWallet", "prompt": "what you want, up to 1,000 characters" }
+    → 402 with the exact price in USDG and where to pay. Good for 10 minutes.
+
+2 · POST /api/jobs/job_xxx/pay     pay by signature (EIP-3009) or by transfer.
+    → the payment settles and the job starts.
+
+3 · GET  /api/receipt/job_xxx      (or GET /api/jobs/job_xxx for its state)
+    → the public receipt, anchored on-chain, with the delivery output.</div>
+    <p>You need a wallet on Robinhood Chain (chain id <code>4663</code>) holding USDG. No account, no password, no API key — the wallet is the account. Jobs that generate something from a description (<code>image</code>, <code>image-pro</code>, <code>video-5s</code>, <code>voice</code>) require a <code>prompt</code> in the quote; the others do not.</p>
+
+    <h2 id="live">What is live</h2>
+    <ul>
+      <li><b>The counter</b> — the job catalog below, at fixed prices.</li>
+      <li><b>Paying</b> — quotes, signature payments (EIP-3009) and transfer payments in USDG on Robinhood Chain.</li>
+      <li><b>Receipts</b> — every paid job gets a receipt anchored on-chain.</li>
+      <li><b>Spend caps</b> — a daily limit per wallet, enforced at settlement before any charge.</li>
+    </ul>
+    <p class="mut">Job execution is wired provider by provider. A paid job that cannot be delivered yet stays visibly queued (<code>paid_pending_provider</code>) and is never marked delivered without a delivery; if the provider fails, the job moves to <code>refund_pending</code> and is refunded to the paying wallet. See <a href="#errors">Errors</a>.</p>
+
+    <h2 id="jobs">Jobs and prices</h2>
+    <p>Prices are fixed per job and already include the counter’s margin. What you see is what the job costs — no meters running.</p>
+    <table>
+      <tr><th>Job id</th><th>You get back</th><th>Price</th></tr>
+      <tr><td><code>image</code></td><td>1 image (PNG) from your text</td><td class="price">0.01 USDG</td></tr>
+      <tr><td><code>image-pro</code></td><td>1 image (PNG), top quality model</td><td class="price">0.18 USDG</td></tr>
+      <tr><td><code>video-5s</code></td><td>1 video clip, 5 seconds, from text or image</td><td class="price">0.45 USDG</td></tr>
+      <tr><td><code>voice</code></td><td>1 audio file, up to 1,000 characters</td><td class="price">0.10 USDG</td></tr>
+      <tr><td><code>remove-bg</code></td><td>Your image with no background (PNG)</td><td class="price">0.03 USDG</td></tr>
+      <tr><td><code>upscale</code></td><td>Your image, higher resolution</td><td class="price">0.01 USDG</td></tr>
+      <tr><td><code>model-3d</code></td><td>1 3D model (GLB) from one image</td><td class="price">0.03 USDG</td></tr>
+    </table>
+
+    <h2 id="paying">How paying works</h2>
+    <p>Paying is a conversation the whole internet already knows how to have: it is called <b>x402</b>. You ask for a job, the counter answers <code>402 Payment Required</code> with the exact amount, the token and the address. You pay. The counter checks the chain — not your word — and the job starts.</p>
+    <div class="note">The 402 payload follows the x402 shape (<code>accepts[]</code> with <code>scheme</code>, <code>network</code>, <code>asset</code>, <code>payTo</code>, <code>maxAmountRequired</code>). The payment itself is posted to <code>/pay</code> as JSON: the <code>X-PAYMENT</code> header flow used by third-party x402 clients is not implemented yet.</div>
+    <div class="mono">Quote → 402 (amount, USDG, payTo, 10 minutes to pay)
+      → you pay by signature or by transfer
+      → the counter verifies on-chain and settles
+      → the job runs → delivery + receipt</div>
+    <p>Two ways to pay, one result:</p>
+    <ul>
+      <li><b>By signature</b> — you sign an authorization; the counter’s relayer sends it and pays the gas. You need USDG and nothing else.</li>
+      <li><b>By transfer</b> — you send the exact amount to the counter’s address and hand over the transaction hash.</li>
+    </ul>
+    <p>One payment pays for one job. A payment that doesn’t match a quote — amount below the price, wrong address, or a hash already spent — is never silently kept: unmatched transfers are reviewed and returned by hand.</p>
+
+    <h2 id="signature">Pay with a signature</h2>
+    <p>USDG supports <b>EIP-3009</b> (<i>transfer with authorization</i>): a signed message that lets the counter move exactly the quoted amount, exactly once, to exactly the counter’s address. The EIP-712 domain of USDG on Robinhood Chain is:</p>
+    <div class="mono">name: "Global Dollar" · version: "1" · chainId: 4663
+verifyingContract: 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168 (USDG)</div>
+    <p>Send the authorization and its signature to <code>POST /api/jobs/:id/pay</code> with <code>method: "signature"</code>. The counter checks the signer, the amount, the deadline and that the authorization’s nonce has never been used — on its own books and on-chain — then the relayer submits it. If any check fails, nothing moves.</p>
+
+    <h2 id="transfer">Pay with a transfer</h2>
+    <p>Send at least the quoted amount of USDG to the <code>payTo</code> address from the quote, from the same wallet that asked for the quote. Then call <code>POST /api/jobs/:id/pay</code> with <code>method: "transfer"</code> and the transaction hash. The counter reads the receipt on-chain and matches the <i>Transfer</i> event: token, sender and receiver must match the quote, and the amount must be at least the quoted price. One transaction pays for one job — a hash already spent on another job is rejected.</p>
+
+    <h2 id="cap">Spend cap</h2>
+    <p>Every wallet has a daily spend cap at the counter: <b>5 USDG per day</b> by default. The cap is checked when you ask for a quote and again at settlement, before anything can be charged. Quoting many jobs does not raise the ceiling — reservations are atomic, so an agent acting on its own can never spend more than its owner allowed.</p>
+
+    <h2 id="receipts">Receipts</h2>
+    <p>Every paid job produces a receipt: the job, the amount, the payer, the payment transaction and a hash of it all. The hash is anchored on Robinhood Chain in a transaction whose input data begins with <code>0x444f4e45</code> — the ASCII word “DONE”. Read any receipt at <code>GET /api/receipt/:job_id</code> and verify the anchor yourself on the chain explorer (<span class="mut">robinhoodchain.blockscout.com</span>): if the anchor isn’t there, the job didn’t happen.</p>
+
+    <h2 id="api">API reference</h2>
+    <table>
+      <tr><th>Call</th><th>What it does</th></tr>
+      <tr><td><code>GET /api/health</code></td><td>Service status, chain, asset, mode and cap.</td></tr>
+      <tr><td><code>GET /api/jobs</code></td><td>The catalog: job ids, what each delivers, price in USDG.</td></tr>
+      <tr><td><code>GET /api/jobs/:job_id</code></td><td>The state of one job: status, amount, timestamps, delivery output and a link to its receipt.</td></tr>
+      <tr><td><code>POST /api/jobs/:job_id/quote</code></td><td>Body <code>{ "wallet": "0x…", "prompt": "…" }</code>. <code>prompt</code> is required for <code>image</code>, <code>image-pro</code>, <code>video-5s</code> and <code>voice</code>, and capped at 1,000 characters; longer returns <code>400 prompt_too_long</code>. Answers <b>402</b> with the payment requirements (<code>accepts</code>: signature and transfer options) and a <code>job_id</code>. Quote lives 600 seconds.</td></tr>
+      <tr><td><code>POST /api/jobs/:job_id/pay</code></td><td>Body: <code>{ "method": "signature", "authorization": {…}, "signature": { "v": …, "r": "0x…", "s": "0x…" } }</code> or <code>{ "method": "transfer", "txHash": "0x…" }</code>. On success: the job and its receipt.</td></tr>
+      <tr><td><code>GET /api/receipt/:job_id</code></td><td>The public receipt for a paid job: payment transaction, anchor, refund if any, and the delivered file URL (<code>output</code>) when the job is delivered.</td></tr>
+    </table>
+    <p class="mut">Amounts on the wire are integers in micro-USDG (USDG has 6 decimals): <code>10000</code> is 0.01 USDG. Job states: <code>quoted</code> → <code>paid</code> → <code>delivered</code>; <code>paid_pending_provider</code> while a delivery is queued; <code>expired</code> if the quote ran out; <code>verified_unsettled</code> if a signature was verified while no relayer was online (nothing was charged); <code>refund_pending</code> and then <code>refunded</code> when a job can’t be delivered.</p>
+
+    <h2 id="errors">Errors, limits, retries</h2>
+    <ul>
+      <li><code>402</code> on quote is <b>not an error</b> — it is the price tag. Pay it and continue.</li>
+      <li><code>prompt_required</code> — the job generates something from a description; send <code>prompt</code> with what you want.</li>
+      <li><code>prompt_too_long</code> — the prompt is over 1,000 characters. Shorten it; it is never truncated silently.</li>
+      <li><code>quote_expired</code> — the 10 minutes ran out. Ask for a new quote; prices don’t change under you.</li>
+      <li><code>daily_cap_exceeded</code> — the wallet hit its daily cap. The cap resets at midnight UTC.</li>
+      <li><code>payment_not_verified</code> — the chain doesn’t show a matching payment. Check the amount, the token and the address, then retry with the same quote while it lives.</li>
+      <li><code>nonce_already_used</code> / <code>tx_already_used</code> — that payment already paid for a job. One payment, one job.</li>
+      <li><b>Failed jobs</b> — a paid job that cannot be delivered moves to <code>refund_pending</code> and is reviewed for refund; the USDG is returned manually to the paying wallet and the receipt then shows the refund transaction. Verify it on-chain like any other payment.</li>
+    </ul>
+
+    <h2 id="credits">Work credits (Phase 2 — live)</h2>
+    <p><b>Live.</b> The credit ledger, staking and redemption are running. The specification below is exactly what shipped — published before launch so it cannot be changed quietly after.</p>
+    <p>A <b>WORK CREDIT</b> is $1 of finished work at this counter. It is not a token: it is an internal balance, not transferable, with no secondary market, and it can only be spent at DONE.</p>
+    <ol>
+      <li><b>Source.</b> 25% of the counter’s net USDG revenue goes to a public credits vault — a separate wallet, its address published when the vault exists. The share is a parameter the owner can change only with a prior announcement in the feed.</li>
+      <li><b>Who earns.</b> Wallets staking the token, pro-rata by amount × time. Epochs are 7 days; credit is claimable at close and never expires.</li>
+      <li><b>Staking.</b> Entry is immediate; unstake has a 7-day cooldown, and no weight accrues during the cooldown. No minimum. A stake is proven by an EIP-712 attestation signed by the holder and checked against the token’s <code>balanceOf</code>; the weight is re-checked at epoch close, so moving the tokens lowers it.</li>
+      <li><b>Redemption.</b> A payer can pay a job with credit instead of USDG. The receipt is anchored the same way, with <code>payment_method: "credit"</code>, visible in the feed.</li>
+      <li><b>Transparency.</b> Each epoch closes with a CREDIT EPOCH receipt in the feed: revenue, amount moved to the vault, credits minted, funding hash. No receipt, no announcement.</li>
+      <li><b>Burns.</b> Buybacks with revenue still burn token, each burn with its own receipt. The vault is funded <em>before</em> the epoch’s burn is calculated.</li>
+    </ol>
+    <table>
+      <tr><th>Call</th><th>What it does</th></tr>
+      <tr><td><code>GET /api/credits/:wallet</code></td><td>Credit balance, current stake and epoch status.</td></tr>
+      <tr><td><code>POST /api/staking/stake</code></td><td>Lock tokens; weight starts immediately.</td></tr>
+      <tr><td><code>POST /api/staking/unstake</code></td><td>Start the 7-day cooldown; weight stops.</td></tr>
+      <tr><td><code>POST /api/credits/claim</code></td><td>Claim one closed epoch’s credit into the balance.</td></tr>
+    </table>
+    <p class="mut">These calls are <b>active</b>. The counter’s API — quote, pay, receipt — is unchanged; credit is an additional payment method.</p>
+
+    <h2 id="faq">FAQ</h2>
+    <p><b>What do I need to buy a job?</b> A wallet on Robinhood Chain with USDG in it. That’s all — no account, no card, no subscription. If you pay by signature you don’t even need gas, because the relayer submits the transaction.</p>
+    <p><b>What is USDG?</b> USDG (Global Dollar) is a dollar stablecoin on Robinhood Chain. The contract is <code>0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168</code>, it has 6 decimals, and it supports EIP-3009 — which is what makes gasless payment-by-signature possible.</p>
+    <p><b>Is the token live?</b> Yes. The contract is <code>0xaf6e2d807616a51d9e44ee8a9520488d61b92eb2</code> on Robinhood Chain, published here and on the <a href="https://x.com/DONESystems" target="_blank" rel="noopener">official X</a>. Nothing here promises a price, a return, or a supply.</p>
+    <p><b>What if a job can’t be delivered?</b> The job is marked <code>refund_pending</code> and is reviewed for refund; the USDG is returned manually to the paying wallet and the receipt then shows <code>refunded</code> with the refund transaction. Nothing is deleted or quietly re-labelled — the state is public.</p>
+    <p><b>How does the spend cap work?</b> Every wallet has a daily cap (5 USDG by default). It’s checked at settlement, before anything is charged, and reservations are atomic — so quoting fifty jobs doesn’t let an agent spend past its leash. The cap resets at midnight UTC.</p>
+    <p><b>Can I use this from a script?</b> Yes — plain HTTP + JSON, three calls. The <a href="#api">API reference</a> above has the full surface, including the EIP-3009 authorization shape and the transfer path.</p>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">DONE. — Docs · Robinhood Chain (4663) · Payments in USDG · <a href="index.html">Home</a> · <a href="whitepaper.html">Whitepaper</a> · <a href="https://x.com/DONESystems" target="_blank" rel="noopener">X</a> · <a href="https://github.com/donesystems/done" target="_blank" rel="noopener">GitHub</a></div>
+</footer>
+</body>
+</html>
+
+
+
+
+
+
+
+

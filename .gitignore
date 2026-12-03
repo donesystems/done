@@ -1,0 +1,8 @@
+.env
+.env.local
+server/data/
+node_modules/
+*.log
+.DS_Store
+CHECKSUMS.txt
+preview.jpg
