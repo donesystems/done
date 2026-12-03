@@ -424,7 +424,7 @@ async function quote(req, res, itemId) {
   const parsed = catalog.parsePrompt(rawPrompt);
   /* model-3d / remove-bg / upscale se construyen desde una imagen; video-5s
      la acepta como entrada opcional (texto o imagen). */
-  const NEEDS_IMAGE = new Set(['model-3d', 'remove-bg', 'upscale']);
+  const NEEDS_IMAGE = new Set(['remove-bg', 'upscale']);
   let sourceImage = null;
   if (NEEDS_IMAGE.has(item.id)) {
     const rawImage = String(body.image || '').trim();

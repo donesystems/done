@@ -86,7 +86,7 @@ const JOBS = [
   { id: 'voice',      name: 'One voice-over',      delivers: '1 audio file, up to 1,000 characters of text',  priceMicro: 100000n, requiresPrompt: true,  ref: 'ElevenLabs TTS $0.055–0.11/1k chars' },
   { id: 'remove-bg',  name: 'Background removed',  delivers: 'Your image back with no background (PNG)',      priceMicro: 30000n,  requiresPrompt: false, ref: 'RMBG 2.0 $0.0198/img' },
   { id: 'upscale',    name: 'Image upscaled',      delivers: 'Your image back, higher resolution',            priceMicro: 10000n,  requiresPrompt: false, ref: 'Crisp Upscale $0.0044/img' },
-  { id: 'model-3d',   name: 'One 3D model',        delivers: '1 3D model (GLB) from one image',               priceMicro: 450000n, requiresPrompt: false, ref: 'Meshy Smart Topology (t2.5)' },
+  { id: 'model-3d',   name: 'One 3D model',        delivers: '1 3D model (GLB) from your text',                priceMicro: 750000n, requiresPrompt: true,  ref: 'Meshy Smart Topology (t2.5)' },
 ];
 
 function get(id) { return JOBS.find((j) => j.id === id) || null; }
@@ -98,7 +98,7 @@ function publicCatalog() {
     delivers: j.delivers,
     price_usdg: Number(j.priceMicro) / 1e6,
     requires_prompt: j.requiresPrompt,
-    needs_image: j.id === 'model-3d' || j.id === 'remove-bg' || j.id === 'upscale',
+    needs_image: j.id === 'remove-bg' || j.id === 'upscale',
     available: availableFor(j.id),
   }));
 }
@@ -275,16 +275,17 @@ async function imageBytes(prompt, pro) {
 
 /* 3D por Meshy (imagen -> GLB, REST v2). Rápido y económico. */
 async function meshyModelBytes(job) {
-  if (!job || !job.image) throw new Error('image_required');
+  const useText = Boolean(job && job.prompt) && !(job && job.image);
+  if (!useText && !(job && job.image)) throw new Error('prompt_or_image_required');
   const body = {
-    image_url: job.image,
     ai_model: MESHY_MODEL,
     target_polycount: MESHY_POLYCOUNT,
     texture_model: MESHY_TEXTURE_MODEL,
     should_texture: true,
     target_formats: ['glb'],
   };
-  const submit = await fetch(MESHY_BASE + '/openapi/v2/image-to-3d', {
+  if (useText) body.prompt = job.prompt; else body.image_url = job.image;
+  const submit = await fetch(MESHY_BASE + (useText ? '/openapi/v2/text-to-3d' : '/openapi/v2/image-to-3d'), {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: 'Bearer ' + MESHY_KEY },
     body: JSON.stringify(body),
@@ -437,12 +438,7 @@ async function upscaleBytes(imageUrl) {
 /* Descarga el GLB del proveedor y lo devuelve como bytes. Meshy primero. */
 async function modelBytes(job) {
   if (MESHY_KEY) return meshyModelBytes(job);
-  if (!FAL_KEY) throw new Error('no_3d_provider');
-  if (!job || !job.image) throw new Error('image_required');
-  const out = await falQueue(FAL_MODEL_3D, { image_url: job.image });
-  const url = meshUrlOf(out);
-  if (!url) throw new Error('fal3d_no_mesh');
-  return downloadBytes(url, 120000);
+  throw new Error('no_3d_provider');
 }
 
 /* video / voz / quitar fondo / escalar por la cola de fal. */
@@ -515,7 +511,7 @@ function availableFor(itemId) {
 }
 
 function model3dAvailable() {
-  return Boolean(FAL_KEY) || Boolean(MESHY_KEY);
+  return Boolean(MESHY_KEY);
 }
 
 /* ---------------- integración ---------------- */
@@ -577,6 +573,6 @@ module.exports = {
     get voice() { return FAL_KEY ? FAL_MODEL_VOICE : (edgeTtsReady() ? 'edge-tts' : null); },
     get remove_bg() { return FAL_KEY ? FAL_MODEL_REMBG : (rembgReady() ? 'rembg' : null); },
     get upscale() { return FAL_KEY ? FAL_MODEL_UPSCALE : (upscaleReady() ? 'lanczos-2x' : null); },
-    get model3d() { return MESHY_KEY ? 'meshy/' + MESHY_MODEL : (FAL_KEY ? 'fal.ai/trellis' : null); },
+    get model3d() { return MESHY_KEY ? 'meshy/' + MESHY_MODEL : null; },
   },
 };

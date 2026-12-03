@@ -223,6 +223,33 @@ const falMock = http.createServer((req, res) => {
   });
 });
 
+/* Meshy falso: text-to-3d / image-to-3d → tarea → GLB. */
+let lastMeshy = null;
+const meshyMock = http.createServer((req, res) => {
+  const base = 'http://127.0.0.1:' + meshyMock.address().port;
+  if ((req.url === '/openapi/v2/text-to-3d' || req.url === '/openapi/v2/image-to-3d') && req.method === 'POST') {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      try { lastMeshy = JSON.parse(body); } catch { /* noop */ }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ id: 'meshy-task-1', status: 'PENDING' }));
+    });
+    return;
+  }
+  if (req.url === '/openapi/v2/tasks/meshy-task-1') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ id: 'meshy-task-1', status: 'SUCCEEDED', output: { model_urls: { glb: base + '/mesh.glb' } } }));
+    return;
+  }
+  if (req.url === '/mesh.glb') {
+    const glb = Buffer.concat([Buffer.from('glTF'), Buffer.alloc(120, 1)]);
+    res.writeHead(200, { 'content-type': 'model/gltf-binary', 'content-length': String(glb.length) });
+    return res.end(glb);
+  }
+  res.writeHead(404); res.end();
+});
+
 function walletFor(i) {
   const pk = '0x' + i.toString(16).padStart(64, '0');
   return { pk, addr: cc.addressFromPrivate(pk) };
@@ -264,6 +291,7 @@ function makeStake(wallet, amount, ttl = 3600) {
 async function main() {
   const rpcPort = await listen(rpcMock);
   const providerPort = await listen(providerMock);
+  const meshyPort = await listen(meshyMock);
 
   const probe = http.createServer(() => {});
   const port = await listen(probe);
@@ -575,6 +603,8 @@ async function main() {
         DONE_IMAGE_PROVIDER: 'off',
         FAL_KEY: 'test-fal-key',
         FAL_QUEUE_URL: 'http://127.0.0.1:' + qPort,
+        DONE_MESHY_KEY: 'test-meshy-key',
+        DONE_MESHY_BASE: 'http://127.0.0.1:' + meshyPort,
         DONE_PUBLIC_URL: 'http://127.0.0.1:' + threePort,
         DONE_TOKEN_CA: TOKEN_CA,
         NODE_ENV: 'test',
@@ -598,27 +628,27 @@ async function main() {
       check('health reporta 3D activo', h4.provider_3d === 'on', h4.provider_3d);
 
       const w9 = walletFor(20);
-      const sinImagen = await fetch(B4 + '/api/jobs/model-3d/quote', {
+      const sinPrompt = await fetch(B4 + '/api/jobs/model-3d/quote', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ wallet: w9.addr }),
       });
-      check('model-3d sin imagen → 400', sinImagen.status === 400, sinImagen.status);
+      check('model-3d sin prompt → 400', sinPrompt.status === 400, sinPrompt.status);
 
       const qr4 = await fetch(B4 + '/api/jobs/model-3d/quote', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ wallet: w9.addr, image: 'https://example.com/cat.png' }),
+        body: JSON.stringify({ wallet: w9.addr, prompt: 'a small cat' }),
       });
       const q4 = await qr4.json();
-      check('model-3d con imagen → 402', qr4.status === 402 && q4.accepts[0].amount === '450000', qr4.status);
+      check('model-3d con prompt → 402', qr4.status === 402 && q4.accepts[0].amount === '750000', qr4.status);
 
       const pay4 = await fetch(B4 + '/api/jobs/' + q4.job_id + '/pay', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ method: 'signature', ...makeAuth(w9, 450000, null, TREASURY) }),
+        body: JSON.stringify({ method: 'signature', ...makeAuth(w9, 750000, null, TREASURY) }),
       });
       const p4 = await pay4.json();
       check('model-3d entrega el GLB', pay4.status === 200 && p4.status === 'delivered', p4);
       check('la URL entregada es .glb', /\.glb$/.test(p4.output || ''), p4.output);
-      check('el proveedor recibió la imagen', Boolean(last3dInput && /cat\.png/.test(last3dInput.image_url || '')), last3dInput);
+      check('el proveedor 3D recibió el prompt', Boolean(lastMeshy && /small cat/.test(lastMeshy.prompt || '')), lastMeshy);
 
       const glb = p4.output ? await fetch(p4.output) : null;
       const buf = glb ? Buffer.from(await glb.arrayBuffer()) : Buffer.alloc(0);

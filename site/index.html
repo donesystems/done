@@ -578,7 +578,7 @@
           <tr><td class="job">One voice-over <code>voice</code></td><td class="delivers">1 audio file, up to 1,000 characters of text</td><td class="price">0.10 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="voice">quote</button></td></tr>
           <tr><td class="job">Background removed <code>remove-bg</code></td><td class="delivers">Your image back with no background (PNG)</td><td class="price">0.03 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="remove-bg">quote</button></td></tr>
           <tr><td class="job">Image upscaled <code>upscale</code></td><td class="delivers">Your image back, higher resolution</td><td class="price">0.01 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="upscale">quote</button></td></tr>
-          <tr><td class="job">One 3D model <code>model-3d</code></td><td class="delivers">1 3D model (GLB) from one image</td><td class="price">0.45 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="model-3d">quote</button></td></tr>
+          <tr><td class="job">One 3D model <code>model-3d</code></td><td class="delivers">1 3D model (GLB) from your text</td><td class="price">0.75 USDG</td><td class="act"><button class="row-btn" type="button" data-quote="model-3d">quote</button></td></tr>
         </tbody>
       </table>
     </div>
@@ -855,7 +855,7 @@ curl -s /api/receipt/job_xxx</pre>
     { id: 'voice', name: 'One voice-over', delivers: '1 audio file, up to 1,000 characters of text', price_usdg: 0.10 },
     { id: 'remove-bg', name: 'Background removed', delivers: 'Your image back with no background (PNG)', price_usdg: 0.03 },
     { id: 'upscale', name: 'Image upscaled', delivers: 'Your image back, higher resolution', price_usdg: 0.01 },
-    { id: 'model-3d', name: 'One 3D model', delivers: '1 3D model (GLB) from one image', price_usdg: 0.45 }
+    { id: 'model-3d', name: 'One 3D model', delivers: '1 3D model (GLB) from your text', price_usdg: 0.75 }
   ];
   var TREASURY = '0xe3414d74274c613c2ef3a6990544590ce9a5d2f3';
   var state = { job: 'image', lastJson: null, busy: false, ttl: 600 };
