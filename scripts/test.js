@@ -662,6 +662,20 @@ async function main() {
     check('y no hay output', bf && bf.output === null);
   }
 
+  console.log('\n[13] feed público y recibo siempre disponible');
+  {
+    const feed = jsonOf(await get('/api/feed'));
+    check('el feed devuelve pagos', Array.isArray(feed.feed) && feed.feed.length > 0, feed.count);
+    const raw = JSON.stringify(feed);
+    check('el feed no filtra el prompt', !raw.includes('FAIL credit delivery') && !raw.includes('a green check') && !raw.includes('"prompt"'));
+    const first = feed.feed[0];
+    check('cada entrada trae su recibo', /^0x[0-9a-f]{64}$/.test(first.receipt_hash || ''), first.receipt_hash);
+    const rc = await get('/api/receipt/' + first.job_id);
+    check('el recibo responde 200 para un trabajo pagado', rc.status === 200 && /^0x/.test(jsonOf(rc).receipt_hash || ''), rc.status);
+    const unknown = await get('/api/receipt/job_0000000000000000');
+    check('sin pago sigue siendo 404', unknown.status === 404, unknown.status);
+  }
+
   console.log('\n[11] el servidor no se cae');
   {
     const h = await get('/api/health');
@@ -700,6 +714,7 @@ main().catch((e) => {
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch { /* noop */ }
   process.exit(1);
 });
+
 
 
 

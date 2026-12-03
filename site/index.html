@@ -298,6 +298,20 @@
   .arow span{color:var(--dim);text-transform:uppercase;font-size:9.5px;letter-spacing:.12em}
   .arow b{color:var(--cream);font-weight:500;text-align:right;word-break:break-all}
   .arow b.hi{color:var(--amber)}
+  .feedbox{margin-top:34px;border-top:1px solid var(--line);padding-top:22px}
+  .feedhead{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:10px}
+  .feedtitle{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);display:inline-flex;align-items:center;gap:8px}
+  .livedot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(178,214,59,.18);display:inline-block}
+  .feedjson{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--green)}
+  .frow{display:grid;grid-template-columns:88px 1fr 92px 96px 92px;gap:14px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--cream);text-decoration:none}
+  .frow:hover{background:rgba(232,226,211,.028)}
+  .frow .fitem{color:var(--dim);text-transform:uppercase;letter-spacing:.08em;font-size:10px}
+  .frow .fjob{color:var(--cream)}
+  .frow .famt{text-align:right;color:var(--cream)}
+  .frow .fok{color:var(--green);text-align:right;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+  .frow .flink{color:var(--dim);text-align:right;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+  .feedempty{font-family:var(--mono);font-size:12px;color:var(--dim)}
+  @media(max-width:760px){ .frow{grid-template-columns:70px 1fr 70px;row-gap:4px} .frow .fok,.frow .flink{display:none} }
   .anchor-foot{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--dim);line-height:1.7}
 
   /* ---------- agents ---------- */
@@ -696,6 +710,14 @@ content-type: application/json
         <div class="anchor-foot">Input data of the anchor transaction. Open it on the explorer and read it yourself — no API key, no permission.</div>
       </div>
     </div>
+
+    <div class="feedbox" data-reveal>
+      <div class="feedhead">
+        <span class="feedtitle"><i class="livedot" aria-hidden="true"></i> Latest jobs — straight from the counter</span>
+        <a class="feedjson" href="/api/feed" target="_blank" rel="noopener">/api/feed</a>
+      </div>
+      <div id="feed"><p class="feedempty">loading…</p></div>
+    </div>
   </section>
 
   <!-- 05 · AGENTS -->
@@ -1041,6 +1063,35 @@ curl -s /api/receipt/job_xxx</pre>
   } else {
     for (var j = 0; j < reveal.length; j++) reveal[j].classList.add('in');
   }
+
+  /* ---- feed público ---- */
+  (function () {
+    var box = document.getElementById('feed');
+    if (!box) return;
+    function short(id) { return String(id).slice(0, 9) + '…' + String(id).slice(-4); }
+    function ago(ts) {
+      if (!ts) return '';
+      var s = Math.max(0, Math.floor(Date.now() / 1000) - ts);
+      if (s < 60) return s + 's';
+      if (s < 3600) return Math.floor(s / 60) + 'm';
+      if (s < 86400) return Math.floor(s / 3600) + 'h';
+      return Math.floor(s / 86400) + 'd';
+    }
+    fetch('/api/feed?limit=6').then(function (r) { return r.json(); }).then(function (d) {
+      var rows = (d.feed || []);
+      if (!rows.length) { box.innerHTML = '<p class="feedempty">no paid jobs yet — be the first</p>'; return; }
+      box.innerHTML = rows.map(function (j) {
+        var state = j.status === 'delivered' ? 'anchored · ' + ago(j.paid_at) : String(j.status).replace('_', ' ');
+        return '<a class="frow" href="/api/receipt/' + j.job_id + '" target="_blank" rel="noopener">'
+          + '<span class="fitem">' + j.item + '</span>'
+          + '<span class="fjob">' + short(j.job_id) + '</span>'
+          + '<span class="famt">' + Number(j.amount_usdg).toFixed(2) + ' USDG</span>'
+          + '<span class="fok">' + state + '</span>'
+          + '<span class="flink">receipt →</span>'
+          + '</a>';
+      }).join('');
+    }).catch(function () { box.innerHTML = '<p class="feedempty">feed unavailable</p>'; });
+  })();
 
   /* ---- menu móvil ---- */
   var mt = document.getElementById('menuToggle');

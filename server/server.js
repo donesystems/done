@@ -249,6 +249,20 @@ async function relayerStatus() {
   return relayerGas;
 }
 
+/* Un trabajo pagado siempre tiene recibo, aunque el ancla haya fallado o no
+   se haya ejecutado (p. ej. liquidación manual). Se deriva del propio job. */
+function ensureReceipt(job) {
+  if (!job) return job;
+  const paid = job.paidAt || job.payTx || job.paymentMethod === 'credit';
+  if (paid && !job.receiptHash) {
+    job.receiptHash = receiptHashFor(job, 'pay');
+    if (!job.anchor) job.anchor = 'pending_anchor';
+    store.putJob(job);
+    log('receipt_backfilled', { job: job.id });
+  }
+  return job;
+}
+
 async function runAfterPaid(job) {
   try {
     await anchor(job, 'pay');
@@ -271,7 +285,7 @@ async function runAfterPaid(job) {
   }
 
   if (out && out.delivered) {
-    if (job.item === 'image' && catalog.providers.image !== 'stub') {
+    if ((job.item === 'image' || job.item === 'image-pro') && catalog.providers.image !== 'stub') {
       try {
         job.output = await saveImageArtifact(job);
       } catch (e) {
@@ -733,7 +747,7 @@ const server = http.createServer(async (req, res) => {
 
       let m;
       if ((m = p.match(/^\/api\/jobs\/([\w-]+)$/))) {
-        const job = store.getJob(m[1]);
+        const job = ensureReceipt(store.getJob(m[1]));
         if (!job) return json(res, 404, { error: 'unknown_job' });
         return json(res, 200, {
           job_id: job.id, item: job.item, status: job.status,
@@ -746,6 +760,29 @@ const server = http.createServer(async (req, res) => {
           refund: job.refundTx ? { tx: job.refundTx, reason: job.refundReason } : null,
         });
       }
+      if (p === '/api/feed') {
+        const limit = Math.min(50, Math.max(1, Number(url.searchParams.get('limit') || 20)));
+        const feed = store.allJobs()
+          .filter((j) => j.paidAt || j.payTx || j.paymentMethod === 'credit')
+          .sort((a, b) => (b.paidAt || 0) - (a.paidAt || 0))
+          .slice(0, limit)
+          .map((j) => ({
+            job_id: j.id,
+            item: j.item,
+            amount_usdg: usdg(j.amountMicro),
+            status: j.status,
+            payment_method: j.paymentMethod || 'usdg',
+            paid_at: j.paidAt || null,
+            delivered_at: j.deliveredAt || null,
+            receipt_hash: ensureReceipt(j).receiptHash,
+            pay_tx: j.payTx || null,
+            anchor_tx: j.anchorTx || null,
+            anchor: j.anchor || null,
+            output: j.status === 'delivered' ? j.output : null,
+            refund: j.refundTx ? { tx: j.refundTx, reason: j.refundReason } : null,
+          }));
+        return json(res, 200, { feed, count: feed.length });
+      }
       if (p === '/api/credits/epochs') {
         if (!CREDITS_ENABLED) return json(res, 501, { error: 'phase_2_not_live' });
         return json(res, 200, { epochs: credits.epochList() });
@@ -755,7 +792,7 @@ const server = http.createServer(async (req, res) => {
         return json(res, 200, credits.summary(m[1]));
       }
       if ((m = p.match(/^\/api\/receipt\/([\w-]+)$/))) {
-        const job = store.getJob(m[1]);
+        const job = ensureReceipt(store.getJob(m[1]));
         if (!job || !job.receiptHash) return json(res, 404, { error: 'no_receipt' });
         return json(res, 200, {
           job_id: job.id, item: job.item, amount_usdg: usdg(job.amountMicro),
@@ -802,6 +839,21 @@ const server = http.createServer(async (req, res) => {
         if (p === '/api/admin/settle') return await adminSettle(req, res);
         if (p === '/api/admin/deliver') return await adminDeliver(req, res);
         if (p === '/api/admin/refund') return await adminRefund(req, res);
+        if (p === '/api/admin/redeliver') {
+          const body = await readBody(req);
+          const job = store.getJob(String(body.job_id || ''));
+          if (!job) return json(res, 404, { error: 'unknown_job' });
+          if (!['paid', 'paid_pending_provider'].includes(job.status)) {
+            return json(res, 409, { error: 'job_not_redeliverable', status: job.status });
+          }
+          await runAfterPaid(job);
+          store.putJob(job);
+          return json(res, 200, {
+            job_id: job.id, status: job.status,
+            output: job.output || null,
+            receipt_hash: job.receiptHash || null,
+          });
+        }
         if (p === '/api/admin/credits/close-epoch') {
           if (!CREDITS_ENABLED) return json(res, 501, { error: 'phase_2_not_live' });
           const win = credits.previewWindow();
@@ -845,6 +897,8 @@ server.listen(PORT, HOST, () => {
 });
 
 module.exports = { server };
+
+
 
 
 

@@ -29,6 +29,7 @@ const FAL_TIMEOUT_MS = Number(process.env.FAL_TIMEOUT_MS || 60000);
 const IMAGE_PROVIDER = String(process.env.DONE_IMAGE_PROVIDER || 'auto').toLowerCase();
 const POLLI_BASE = String(process.env.POLLINATIONS_BASE || 'https://image.pollinations.ai/prompt').replace(/\/+$/, '');
 const IMAGE_TIMEOUT_MS = Number(process.env.DONE_IMAGE_TIMEOUT_MS || FAL_TIMEOUT_MS);
+const IMAGE_ITEMS = new Set(['image', 'image-pro']);
 
 const JOBS = [
   { id: 'image',      name: 'One image',           delivers: '1 image (PNG), generated from your text',       priceMicro: 10000n,  requiresPrompt: true,  ref: 'FLUX.1 [schnell] $0.0033/MP' },
@@ -164,7 +165,7 @@ async function imageBytes(prompt) {
 async function execute(job) {
   if (!job) return { delivered: false, output: null };
 
-  if (job.item === 'image' && job.prompt && imageProviderName() !== 'stub') {
+  if (IMAGE_ITEMS.has(job.item) && job.prompt && imageProviderName() !== 'stub') {
     return { delivered: true, output: null };
   }
 
@@ -202,3 +203,4 @@ module.exports = {
     image: imageProviderName(),
   },
 };
+

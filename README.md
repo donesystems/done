@@ -7,6 +7,7 @@
 [![Tests](https://img.shields.io/badge/tests-118%20passing-b2d63b)](https://github.com/donesystems/done)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-b2d63b)](package.json)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520.6-0c0b09)](package.json)
+[![License](https://img.shields.io/badge/license-MIT-b2d63b)](LICENSE)
 
 Agents can reason. They can't *produce*. DONE sells finished work — an image, a video, a voice, a 3D model — at fixed prices in USDG, with an on-chain anchored receipt for every delivery.
 
@@ -77,6 +78,7 @@ Node 20.6 or newer. There is nothing to install.
 | `POST` | `/api/jobs/:job_id/pay` | `{ method: "signature" \| "transfer" }` → status and `output` |
 | `GET` | `/api/jobs/:job_id` | Job state (public) |
 | `GET` | `/api/receipt/:job_id` | Public receipt, anchored |
+| `GET` | `/api/feed` | Public feed of paid jobs, newest first (`?limit=1..50`) |
 
 `prompt` is required for `image`, `image-pro`, `video-5s` and `voice` (max 1,000 characters).
 
@@ -190,4 +192,4 @@ Planning notes (Spanish) live in `PROYECTO.md`, `LAUNCH.md` and `AGENTE.md`.
 
 ## License
 
-Not published yet — all rights reserved until terms are set. Open an issue if you need a license for a specific use.
+MIT — see [LICENSE](LICENSE). Use it, fork it, ship it.

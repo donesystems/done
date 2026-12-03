@@ -152,6 +152,7 @@ verifyingContract: 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168 (USDG)</div>
       <tr><td><code>GET /api/jobs/:job_id</code></td><td>The state of one job: status, amount, timestamps, delivery output and a link to its receipt.</td></tr>
       <tr><td><code>POST /api/jobs/:job_id/quote</code></td><td>Body <code>{ "wallet": "0x…", "prompt": "…" }</code>. <code>prompt</code> is required for <code>image</code>, <code>image-pro</code>, <code>video-5s</code> and <code>voice</code>, and capped at 1,000 characters; longer returns <code>400 prompt_too_long</code>. Answers <b>402</b> with the payment requirements (<code>accepts</code>: signature and transfer options) and a <code>job_id</code>. Quote lives 600 seconds.</td></tr>
       <tr><td><code>POST /api/jobs/:job_id/pay</code></td><td>Body: <code>{ "method": "signature", "authorization": {…}, "signature": { "v": …, "r": "0x…", "s": "0x…" } }</code> or <code>{ "method": "transfer", "txHash": "0x…" }</code>. On success: the job and its receipt.</td></tr>
+      <tr><td><code>GET /api/feed</code></td><td>Public feed of paid jobs, newest first. <code>?limit=1..50</code>. No prompts, no secrets — job, item, amount, status, receipt hash, transactions.</td></tr>
       <tr><td><code>GET /api/receipt/:job_id</code></td><td>The public receipt for a paid job: payment transaction, anchor, refund if any, and the delivered file URL (<code>output</code>) when the job is delivered.</td></tr>
     </table>
     <p class="mut">Amounts on the wire are integers in micro-USDG (USDG has 6 decimals): <code>10000</code> is 0.01 USDG. Job states: <code>quoted</code> → <code>paid</code> → <code>delivered</code>; <code>paid_pending_provider</code> while a delivery is queued; <code>expired</code> if the quote ran out; <code>verified_unsettled</code> if a signature was verified while no relayer was online (nothing was charged); <code>refund_pending</code> and then <code>refunded</code> when a job can’t be delivered.</p>
@@ -203,6 +204,7 @@ verifyingContract: 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168 (USDG)</div>
 </footer>
 </body>
 </html>
+
 
 
 
