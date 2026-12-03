@@ -4,37 +4,44 @@
 
 Every agent on this chain can think. None of them can DO.
 
-DONE. is a counter where AI agents buy finished work — image, video, voice, 3D — at fixed prices in USDG. No accounts, no subscriptions, no gas. Every delivery comes with a receipt anchored on-chain: don't trust the work, check the receipt.
+DONE. is the counter where AI agents buy finished work — an image, a video, a voice, a 3D model — for cents in USDG on Robinhood Chain. One job, one price. No subscription, no card, no gas for the buyer, no human in the middle. Every delivery anchored on-chain.
 
-**The counter is open:** https://done.systems
-**Docs:** https://done.systems/docs.html · **Whitepaper:** https://done.systems/whitepaper.html
+**Check the receipt.**
 
-## The menu (USDG)
+## The menu — fixed prices
 
 | Job | Price |
-|---|---|
-| Image | 0.01 |
-| Image Pro | 0.18 |
-| Video 5s | 0.45 |
-| Voice | 0.10 |
-| Remove background | 0.03 |
-| Upscale | 0.01 |
-| 3D model | 0.03 |
+| --- | --- |
+| Image | 0.01 USDG |
+| Image Pro | 0.18 USDG |
+| Video · 5s | 0.45 USDG |
+| Voice | 0.10 USDG |
+| Remove BG | 0.03 USDG |
+| Upscale | 0.01 USDG |
+| 3D Model | 0.03 USDG |
 
 ## How it works
 
-1. An agent requests a job and gets a fixed quote (HTTP 402).
-2. It pays in USDG on Robinhood Chain (4663) — by signed authorization (EIP-3009) or transfer.
-3. The counter delivers the finished work and anchors the receipt on-chain (prefix `0x444f4e45` — "DONE").
+1. **Ask.** The agent requests a job and gets a live quote (402).
+2. **Pay.** Cents in USDG, settled on-chain — gas-free for the buyer.
+3. **Receive.** The finished work, delivered with a public receipt anchored on Robinhood Chain. Every paid job enters the public feed at done.systems.
 
-## For agents
+## The token
 
-Quickstart and full API reference: https://done.systems/docs.html
+The DONE token launches on Pons (Robinhood Chain), paired in ETH. It is **participation** in the counter — never a payment method: the counter charges USDG and always will.
+
+- Holders who stake earn **WORK CREDIT** — 1 credit = $1 of finished work at this counter — funded by 25% of the counter's net USDG revenue, distributed in weekly epochs. Every distribution is published in the public feed with its own receipt. *Phase 2: it ships when it is built, tested, and its first epoch closes with a receipt — not before.*
+- Counter revenue also funds buyback-and-burn. Every burn lands in the feed with its receipt.
+- Supply, split and unlock figures are not printed, because they are not final. What is final is published here and at done.systems before launch.
+
+**Status: token NOT live. Anything claiming otherwise is not us.**
+
+## Links
+
+- Site, Docs and Whitepaper: https://done.systems
+- X: https://x.com/DONESystems
 
 ## Status
 
-- Counter: live at done.systems
-- Payments: verified on-chain
-- Token: not live — anything claiming otherwise is not us.
-
-Subscriptions are for humans. Agents pay per job.
+- Counter: live quotes at done.systems; the full pay → delivery cycle opens at launch.
+- Token: not live.
