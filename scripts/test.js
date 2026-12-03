@@ -151,14 +151,17 @@ const pollMock = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'image/png', 'content-length': '8' });
   res.end(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
 });
-/* fal.ai falso, cola para 3D: crea el job, completa, y sirve un GLB. */
+/* fal.ai falso, cola para 3D/video/voz/fondo/escalado: crea el job, completa,
+   y sirve el artefacto según el modelo pedido. */
 let last3dInput = null;
+let lastQueueModel = null;
 const queueMock = http.createServer((req, res) => {
   const base = 'http://127.0.0.1:' + queueMock.address().port;
   if (req.method === 'POST') {
     let body = '';
     req.on('data', (c) => { body += c; });
     req.on('end', () => {
+      lastQueueModel = req.url;
       try { last3dInput = JSON.parse(body).input; } catch { last3dInput = null; }
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ request_id: 'r1', status_url: base + '/status', response_url: base + '/response' }));
@@ -170,13 +173,33 @@ const queueMock = http.createServer((req, res) => {
     return res.end(JSON.stringify({ status: 'COMPLETED' }));
   }
   if (req.url === '/response') {
+    const m = String(lastQueueModel || '');
+    let payload;
+    if (m.includes('trellis')) payload = { model_mesh: { url: base + '/mesh.glb' } };
+    else if (m.includes('kling')) payload = { video: { url: base + '/clip.mp4' } };
+    else if (m.includes('elevenlabs')) payload = { audio: { url: base + '/voice.mp3' } };
+    else payload = { image: { url: base + '/out.png' } };
     res.writeHead(200, { 'content-type': 'application/json' });
-    return res.end(JSON.stringify({ model_mesh: { url: base + '/mesh.glb' } }));
+    return res.end(JSON.stringify(payload));
   }
   if (req.url === '/mesh.glb') {
     const glb = Buffer.concat([Buffer.from('glTF'), Buffer.alloc(120, 1)]);
     res.writeHead(200, { 'content-type': 'model/gltf-binary', 'content-length': String(glb.length) });
     return res.end(glb);
+  }
+  if (req.url === '/clip.mp4') {
+    const mp4 = Buffer.concat([Buffer.from('\x00\x00\x00\x18ftypmp42'), Buffer.alloc(64, 1)]);
+    res.writeHead(200, { 'content-type': 'video/mp4', 'content-length': String(mp4.length) });
+    return res.end(mp4);
+  }
+  if (req.url === '/voice.mp3') {
+    const mp3 = Buffer.concat([Buffer.from('ID3'), Buffer.alloc(64, 1)]);
+    res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': String(mp3.length) });
+    return res.end(mp3);
+  }
+  if (req.url === '/out.png') {
+    res.writeHead(200, { 'content-type': 'image/png', 'content-length': '8' });
+    return res.end(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
   }
   res.writeHead(404); res.end();
 });
@@ -291,7 +314,12 @@ async function main() {
     body: typeof obj === 'string' ? obj : JSON.stringify(obj),
   }).then(async (r) => ({ status: r.status, body: await r.text() }));
   const jsonOf = (r) => { try { return JSON.parse(r.body); } catch { return null; } };
-  const quote = (item, wallet, prompt) => post('/api/jobs/' + item + '/quote', prompt === undefined ? { wallet } : { wallet, prompt });
+  const quote = (item, wallet, extra) => {
+    const body = { wallet };
+    if (typeof extra === 'string') body.prompt = extra;
+    else if (extra && typeof extra === 'object') Object.assign(body, extra);
+    return post('/api/jobs/' + item + '/quote', body);
+  };
   const pay = (jobId, payload, headers) => post('/api/jobs/' + jobId + '/pay', payload, headers);
 
   console.log('\n[3] servidor y sitio');
@@ -347,8 +375,10 @@ async function main() {
     check('prompt de 1000 → 402', maxPrompt.status === 402);
     const voiceNo = await quote('voice', w1.addr);
     check('voice sin prompt → 400 prompt_required', voiceNo.status === 400 && jsonOf(voiceNo).error === 'prompt_required');
-    const noPromptJob = await quote('remove-bg', w1.addr);
-    check('remove-bg sin prompt → 402 (no lo requiere)', noPromptJob.status === 402);
+    const rmNoImg = await quote('remove-bg', w1.addr);
+    check('remove-bg sin imagen → 400 image_required', rmNoImg.status === 400 && jsonOf(rmNoImg).error === 'image_required', jsonOf(rmNoImg));
+    const noPromptJob = await quote('remove-bg', w1.addr, { image: 'https://example.com/in.png' });
+    check('remove-bg con imagen → 402 (no requiere prompt)', noPromptJob.status === 402);
     const jobsList = jsonOf(await get('/api/jobs'));
     check('el catálogo marca requires_prompt', jobsList && jobsList.jobs.find((j) => j.id === 'image').requires_prompt === true && jobsList.jobs.find((j) => j.id === 'remove-bg').requires_prompt === false);
   }
@@ -441,6 +471,21 @@ async function main() {
 
       const rc2 = await (await fetch(B2 + '/api/receipt/' + qj.job_id)).json();
       check('el recibo trae el mismo artefacto', rc2.output === pj.output, rc2.output);
+
+      const wpro = walletFor(18);
+      const qpr = await fetch(B2 + '/api/jobs/image-pro/quote', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ wallet: wpro.addr, prompt: 'a pro hero shot' }),
+      });
+      const qprj = await qpr.json();
+      check('image-pro con fal → 402 (0.18)', qpr.status === 402 && qprj.accepts[0].amount === '180000', qpr.status);
+      const ppr = await fetch(B2 + '/api/jobs/' + qprj.job_id + '/pay', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ method: 'signature', ...makeAuth(wpro, 180000, null, TREASURY) }),
+      });
+      const pprj = await ppr.json();
+      check('image-pro entrega con fal', ppr.status === 200 && pprj.status === 'delivered' && /\.png$/.test(pprj.output || ''), pprj);
+      check('fal llamado al modelo pro', Boolean(lastFal) && /fal-ai\/flux-pro/.test(lastFal.url || ''), lastFal && lastFal.url);
     }
   }
 
@@ -501,6 +546,12 @@ async function main() {
       const art2 = pj.output ? await fetch(pj.output) : null;
       check('el artefacto de pollinations se sirve', Boolean(art2) && art2.status === 200 && String(art2.headers.get('content-type') || '').startsWith('image/'));
       check('el prompt llegó al proveedor', Boolean(lastPolli) && /a green check on black/.test(decodeURIComponent(lastPolli)), lastPolli && decodeURIComponent(lastPolli).slice(0, 80));
+
+      const vNo = await fetch(B3 + '/api/jobs/video-5s/quote', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ wallet: w8.addr, prompt: 'x' }),
+      });
+      check('video sin proveedor (sin FAL_KEY) → 503', vNo.status === 503, vNo.status);
     }
   }
 
@@ -553,12 +604,6 @@ async function main() {
       });
       check('model-3d sin imagen → 400', sinImagen.status === 400, sinImagen.status);
 
-      const sinProveedor = await fetch(B4 + '/api/jobs/video-5s/quote', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ wallet: w9.addr, prompt: 'x' }),
-      });
-      check('sin proveedor no se cobra (503)', sinProveedor.status === 503, sinProveedor.status);
-
       const qr4 = await fetch(B4 + '/api/jobs/model-3d/quote', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ wallet: w9.addr, image: 'https://example.com/cat.png' }),
@@ -578,6 +623,40 @@ async function main() {
       const glb = p4.output ? await fetch(p4.output) : null;
       const buf = glb ? Buffer.from(await glb.arrayBuffer()) : Buffer.alloc(0);
       check('el GLB se sirve con su firma', Boolean(glb) && glb.status === 200 && buf.slice(0, 4).toString() === 'glTF', buf.slice(0, 4).toString());
+
+      /* video y remove-bg por la misma cola de fal */
+      const qv = await fetch(B4 + '/api/jobs/video-5s/quote', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ wallet: w9.addr, prompt: 'a rotating coin' }),
+      });
+      const qvj = await qv.json();
+      check('video-5s con FAL_KEY → 402', qv.status === 402, qv.status);
+      const pv = await fetch(B4 + '/api/jobs/' + qvj.job_id + '/pay', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ method: 'signature', ...makeAuth(w9, 450000, null, TREASURY) }),
+      });
+      const pvj = await pv.json();
+      check('video-5s entrega el clip', pv.status === 200 && pvj.status === 'delivered', pvj);
+      check('la URL entregada es .mp4', /\.mp4$/.test(pvj.output || ''), pvj.output);
+      check('el proveedor recibió el prompt de video', /rotating coin/.test(String((last3dInput && last3dInput.prompt) || '')), last3dInput);
+      const clip = pvj.output ? await fetch(pvj.output) : null;
+      check('el clip se sirve como video', Boolean(clip) && clip.status === 200 && String(clip.headers.get('content-type') || '').startsWith('video/'), clip && clip.status);
+
+      const qrm = await fetch(B4 + '/api/jobs/remove-bg/quote', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ wallet: w9.addr, image: 'https://example.com/in.png' }),
+      });
+      const qrmj = await qrm.json();
+      check('remove-bg con FAL_KEY → 402', qrm.status === 402, qrm.status);
+      const prm = await fetch(B4 + '/api/jobs/' + qrmj.job_id + '/pay', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ method: 'signature', ...makeAuth(w9, 30000, null, TREASURY) }),
+      });
+      const prmj = await prm.json();
+      check('remove-bg entrega el PNG', prm.status === 200 && prmj.status === 'delivered' && /\.png$/.test(prmj.output || ''), prmj);
+      check('el proveedor recibió la imagen de fondo', /in\.png/.test(String((last3dInput && last3dInput.image_url) || '')), last3dInput);
+      const outimg = prmj.output ? await fetch(prmj.output) : null;
+      check('el png de remove-bg se sirve', Boolean(outimg) && outimg.status === 200 && String(outimg.headers.get('content-type') || '').startsWith('image/'), outimg && outimg.status);
     }
   }
 
@@ -640,7 +719,7 @@ async function main() {
   console.log('\n[9] reembolso');
   let refundJobId = null;
   {
-    const q = jsonOf(await quote('upscale', w1.addr, 'FAIL please'));
+    const q = jsonOf(await quote('upscale', w1.addr, { image: 'https://example.com/in.png', prompt: 'FAIL please' }));
     const r = await pay(q.job_id, { method: 'signature', ...makeAuth(w1, 10000, null, TREASURY) });
     const body = jsonOf(r);
     // upscale cuesta 10000 micro; la firma va por 10000
@@ -726,7 +805,7 @@ async function main() {
     /* ingreso real en USDG dentro de la época (varias wallets por el tope) */
     for (let i = 13; i <= 15; i++) {
       const w = walletFor(i);
-      const q = jsonOf(await quote('remove-bg', w.addr));
+      const q = jsonOf(await quote('remove-bg', w.addr, { image: 'https://example.com/in.png' }));
       const r = await pay(q.job_id, { method: 'signature', ...makeAuth(w, 30000, null, TREASURY) });
       check('ingreso ' + i + ' cobrado', r.status === 200, jsonOf(r));
     }

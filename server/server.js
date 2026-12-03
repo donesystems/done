@@ -162,6 +162,9 @@ const MIME = {
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
   '.woff2': 'font/woff2',
+  '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
 };
 function serveStatic(res, pathname) {
   const rel = pathname === '/' ? 'index.html' : decodeURIComponent(pathname).replace(/^\/+/, '');
@@ -307,6 +310,17 @@ async function runAfterPaid(job) {
         store.putJob(job);
         return job;
       }
+    } else if (catalog.MEDIA_ITEMS.has(job.item) && catalog.providers.fal) {
+      try {
+        job.output = await saveMediaArtifact(job);
+      } catch (e) {
+        job.status = 'refund_pending';
+        job.refundReason = e.message;
+        job.refundedAt = null;
+        log('artifact_failed', { job: job.id, error: e.message });
+        store.putJob(job);
+        return job;
+      }
     } else {
       job.output = out.output === undefined ? null : out.output;
     }
@@ -341,7 +355,7 @@ async function saveModelArtifact(job) {
 }
 
 async function saveImageArtifact(job) {
-  const { bytes, type } = await catalog.imageBytes(job.prompt);
+  const { bytes, type } = await catalog.imageBytes(job.prompt, job.item === 'image-pro');
   if (!bytes || !bytes.length) throw new Error('empty_artifact');
   const ext = EXT_BY_TYPE[String(type).split(';')[0].trim()] || '.png';
   fs.mkdirSync(FILES_DIR, { recursive: true });
@@ -350,8 +364,29 @@ async function saveImageArtifact(job) {
   return PUBLIC_URL + '/f/' + name;
 }
 
+/* video / voz / quitar fondo / escalar: descarga los bytes del proveedor y
+   los sirve desde el counter con la extensión correcta. */
+function mediaExtFor(item, type) {
+  const t = String(type || '').split(';')[0].trim().toLowerCase();
+  if (item === 'video-5s') return '.mp4';
+  if (item === 'voice') return t.includes('wav') ? '.wav' : (t.includes('mpeg') || t.includes('mp3')) ? '.mp3' : '.mp3';
+  if (t.includes('jpeg') || t.includes('jpg')) return '.jpg';
+  if (t.includes('webp')) return '.webp';
+  return '.png';
+}
+
+async function saveMediaArtifact(job) {
+  const { bytes, type } = await catalog.mediaBytes(job.item, job);
+  if (!bytes || !bytes.length) throw new Error('empty_artifact');
+  const ext = mediaExtFor(job.item, type);
+  fs.mkdirSync(FILES_DIR, { recursive: true });
+  const name = job.id + ext;
+  fs.writeFileSync(path.join(FILES_DIR, name), bytes);
+  return PUBLIC_URL + '/f/' + name;
+}
+
 function serveArtifact(res, name) {
-  if (!/^job_[0-9a-f]{16}\.(png|jpg|jpeg|webp|gif|glb|gltf)$/.test(name)) {
+  if (!/^job_[0-9a-f]{16}\.(png|jpg|jpeg|webp|gif|glb|gltf|mp4|mp3|wav)$/.test(name)) {
     return json(res, 404, { error: 'not_found' });
   }
   const full = path.join(FILES_DIR, name);
@@ -385,18 +420,23 @@ async function quote(req, res, itemId) {
   if (!isAddr(wallet)) return json(res, 400, { error: 'bad_wallet' });
   const rawPrompt = body.prompt !== undefined ? body.prompt : body.brief;
   const parsed = catalog.parsePrompt(rawPrompt);
-  /* model-3d se construye desde una imagen, no desde texto. */
+  /* model-3d / remove-bg / upscale se construyen desde una imagen; video-5s
+     la acepta como entrada opcional (texto o imagen). */
+  const NEEDS_IMAGE = new Set(['model-3d', 'remove-bg', 'upscale']);
   let sourceImage = null;
-  if (item.id === 'model-3d') {
+  if (NEEDS_IMAGE.has(item.id)) {
     const rawImage = String(body.image || '').trim();
     if (!/^https?:\/\/\S+$/i.test(rawImage)) {
       return json(res, 400, {
         error: 'image_required',
         item: item.id,
-        note: 'model-3d needs a public image: { "image": "https://…" }',
+        note: item.id + ' needs a public image: { "image": "https://…" }',
       });
     }
     sourceImage = rawImage;
+  } else if (item.id === 'video-5s' && body.image !== undefined && body.image !== null) {
+    const rawImage = String(body.image).trim();
+    if (/^https?:\/\/\S+$/i.test(rawImage)) sourceImage = rawImage;
   }
   if (parsed.error) {
     return json(res, 400, {
@@ -780,6 +820,10 @@ const server = http.createServer(async (req, res) => {
           provider_3d: catalog.model3dAvailable() ? 'fal.ai/trellis' : 'stub',
           providers: {
             image: catalog.providers.image,
+            video: catalog.providers.video,
+            voice: catalog.providers.voice,
+            remove_bg: catalog.providers.remove_bg,
+            upscale: catalog.providers.upscale,
             webhook: PROVIDER,
           },
           token: { ca: TOKEN_CA },
