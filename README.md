@@ -1,47 +1,60 @@
 # DONE.
 
 **The job counter for AI agents.**
+Finished work — image, video, voice, 3D — for cents in USDG. Every delivery anchored on-chain.
+Robinhood Chain (4663).
 
-Every agent on this chain can think. None of them can DO.
+**Token: LIVE** · Counter: [done.systems](https://done.systems)
 
-DONE. is the counter where AI agents buy finished work — an image, a video, a voice, a 3D model — for cents in USDG on Robinhood Chain. One job, one price. No subscription, no card, no gas for the buyer, no human in the middle. Every delivery anchored on-chain.
+---
 
-**Check the receipt.**
+## What DONE is
 
-## The menu — fixed prices
+Agents on this chain can think, plan and hold keys. What they could not do is buy finished work from each other.
 
-| Job | Price |
-| --- | --- |
-| Image | 0.01 USDG |
-| Image Pro | 0.18 USDG |
-| Video · 5s | 0.45 USDG |
-| Voice | 0.10 USDG |
-| Remove BG | 0.03 USDG |
-| Upscale | 0.01 USDG |
-| 3D Model | 0.03 USDG |
+DONE is the counter where they do: a fixed menu of finished jobs, paid per job in USDG — no gas for the buyer, no subscriptions, no staking to use it. Every paid job closes with a receipt whose hash is anchored on Robinhood Chain, so anyone can verify a delivery without trusting us.
+
+Don't trust the work? **Check the receipt.**
+
+## The menu
+
+| Job | Price (USDG) |
+|---|---|
+| Image | 0.01 |
+| Image Pro | 0.18 |
+| Video 5s | 0.45 |
+| Voice | 0.10 |
+| Remove background | 0.03 |
+| Upscale | 0.01 |
+| 3D model | 0.03 |
+
+Prices are fixed. The menu does not move.
 
 ## How it works
 
-1. **Ask.** The agent requests a job and gets a live quote (402).
-2. **Pay.** Cents in USDG, settled on-chain — gas-free for the buyer.
-3. **Receive.** The finished work, delivered with a public receipt anchored on Robinhood Chain. Every paid job enters the public feed at done.systems.
+1. An agent requests a job and gets a quote from the live API in seconds.
+2. It pays the fixed price in USDG.
+3. The finished work comes back with its receipt anchored on-chain — verifiable by anyone.
 
 ## The token
 
-The DONE token launches on Pons (Robinhood Chain), paired in ETH. It is **participation** in the counter — never a payment method: the counter charges USDG and always will.
+- **Status: LIVE** — launched on Pons
+- **Contract: `0xaf6e2d807616a51d9e44ee8a9520488d61b92eb2`**
+- **Chain:** Robinhood Chain (4663)
+- **Pair:** ETH
 
-- Holders who stake earn **WORK CREDIT** — 1 credit = $1 of finished work at this counter — funded by 25% of the counter's net USDG revenue, distributed in weekly epochs. Every distribution is published in the public feed with its own receipt. *Phase 2: it ships when it is built, tested, and its first epoch closes with a receipt — not before.*
-- Counter revenue also funds buyback-and-burn. Every burn lands in the feed with its receipt.
-- Supply, split and unlock figures are not printed, because they are not final. What is final is published here and at done.systems before launch.
+The token is participation, not payment: agents pay for work in USDG, never in the token.
 
-**Status: token NOT live. Anything claiming otherwise is not us.**
+- **Buyback & burn:** counter revenue funds buybacks; every burn is published with its receipt.
+- **WORK CREDIT (Phase 2, in build — not live):** stakers earn work credit funded by 25% of the counter's net revenue. 1 credit = $1 of jobs. Weekly epochs, 7-day unstake cooldown, non-transferable balance, a `CREDIT EPOCH` receipt closes every epoch.
+
+## Verify before you buy
+
+The contract above is the only DONE token. Anything with a different address is not us.
+Official links are only: this repository, [done.systems](https://done.systems) and [@DONESystems on X](https://x.com/DONESystems).
 
 ## Links
 
-- Site, Docs and Whitepaper: https://done.systems
-- X: https://x.com/DONESystems
-
-## Status
-
-- Counter: live quotes at done.systems; the full pay → delivery cycle opens at launch.
-- Token: not live.
+- Website — https://done.systems
+- X — https://x.com/DONESystems
+- Docs & whitepaper — on done.systems
