@@ -204,10 +204,19 @@
       if (!job) { say('Paid, but delivery is taking longer. Job id: ' + q.job_id, 'err'); return; }
       if (job.status !== 'delivered' || !job.output) { say('Paid, but delivery failed. The job is marked for refund.', 'err'); return; }
 
-      img.src = job.output;
+      var out = String(job.output);
+      var isImage = /\.(png|jpe?g|webp|gif)$/i.test(out);
+      if (isImage) {
+        img.src = out;
+        img.hidden = false;
+      } else {
+        img.hidden = true;
+        img.removeAttribute('src');
+      }
       if (dlEl) {
-        var ext = (String(job.output).match(/\.(png|jpe?g|webp|gif)$/i) || ['.png'])[0];
-        dlEl.href = job.output;
+        var extMatch = out.match(/\.(png|jpe?g|webp|gif|mp4|mp3|wav|glb|gltf)$/i);
+        var ext = extMatch ? extMatch[0] : '.bin';
+        dlEl.href = out;
         dlEl.setAttribute('download', 'done-' + currentJob() + '-' + q.job_id + ext);
         dlEl.hidden = false;
       }
