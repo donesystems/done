@@ -122,7 +122,7 @@ The token is participation in the counter, **not a payment method**. The counter
 - **1 WORK CREDIT = 1 USDG = $1 of work** at the fixed menu prices. Internal balance, non-transferable, no secondary market.
 - **Funded by 25% of net USDG revenue**, held in a public vault (`0x5eD7d8A13d0E0e07375f7C328bA48Ab6D752F82a`).
 - **Distributed weekly**, pro-rata by amount × time, to wallets staking the token. 7-day epochs.
-- **Buyback-and-burn every 24 hours at 00:00 UTC**: the revenue collected is used to buy the token in the market and burn it, each burn with its own receipt.
+- **Buyback-and-burn every 24 hours at 00:00 UTC**: after the providers are paid, the remaining margin is used to buy the token in the market and burn it, each burn with its own receipt.
 - **Staking** is proven by an EIP-712 attestation (`Stake(wallet,amount,deadline)`) checked against the token's `balanceOf`; the weight is re-checked at epoch close, so moving the tokens lowers it. Unstake has a 7-day cooldown with no accrual.
 - **Redeemable as payment**: a job paid with credit anchors the same receipt with `payment_method: "credit"`.
 - **Every epoch closes with its own receipt**: revenue, amount moved to the vault, credits minted, funding hash. No receipt, no announcement.
