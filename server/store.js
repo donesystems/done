@@ -31,6 +31,7 @@ function save(name, obj) {
 const jobs = load('jobs.json', {});                       // jobId -> job
 const used = load('used.json', { nonces: {}, txs: {} });  // reclamos de un solo uso
 const spend = load('spend.json', {});                     // wallet -> { 'YYYY-MM-DD': microUSDG }
+const burns = load('burns.json', []);                     // quema manual registrada
 
 // Reservas en memoria: wallet(lowercase) -> BigInt reservado pero no cobrado aún.
 const reserved = new Map();
@@ -41,12 +42,17 @@ const nowS = () => Math.floor(Date.now() / 1000);
 function saveJobs() { save('jobs.json', jobs); }
 function saveUsed() { save('used.json', used); }
 function saveSpend() { save('spend.json', spend); }
+function saveBurns() { save('burns.json', burns); }
 
 /* ---------------- trabajos ---------------- */
 function getJob(id) { return (id && jobs[id]) || null; }
 function putJob(job) { jobs[job.id] = job; saveJobs(); }
 function allJobs() { return Object.values(jobs); }
 function countJobs() { return Object.keys(jobs).length; }
+
+/* ---------------- quema manual (registro) ---------------- */
+function addBurn(entry) { burns.push(entry); saveBurns(); return entry; }
+function allBurns() { return burns; }
 
 /* Borra cotizaciones vencidas y, si sigue habiendo demasiadas, las más viejas
    que nunca se pagaron. Devuelve cuántos trabajos quedaron. */
@@ -137,6 +143,7 @@ function releaseSpend(wallet, micro) {
 module.exports = {
   DATA_DIR,
   getJob, putJob, allJobs, countJobs, prune,
+  addBurn, allBurns,
   claimNonce, releaseNonce, nonceUsed,
   claimTx, releaseTx, txUsed,
   spentToday, reservedFor, authorizeSpend, commitSpend, releaseSpend,

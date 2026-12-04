@@ -708,6 +708,29 @@ function adminAllowed(req) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+/* Registra una quema manual (no mueve fondos): queda en el feed con su recibo. */
+async function adminBurn(req, res) {
+  const body = await readBody(req);
+  let amount = 0n;
+  try { amount = BigInt(String(body.amount_micro || 0)); } catch { amount = 0n; }
+  if (amount <= 0n) return json(res, 400, { error: 'bad_amount' });
+  const txHash = String(body.tx_hash || '').toLowerCase();
+  if (!isHex32(txHash)) return json(res, 400, { error: 'bad_tx_hash' });
+  if (store.allBurns().some((b) => b.tx_hash === txHash)) return json(res, 409, { error: 'burn_already_recorded' });
+  const entry = {
+    kind: 'burn',
+    id: 'burn_' + crypto.randomBytes(8).toString('hex'),
+    amount_micro: amount.toString(),
+    amount_usdg: usdg(amount),
+    tx_hash: txHash,
+    note: String(body.note || '').slice(0, 200) || null,
+    at: Math.floor(Date.now() / 1000),
+  };
+  store.addBurn(entry);
+  log('burn_recorded', { amount_usdg: entry.amount_usdg, tx: txHash });
+  return json(res, 200, entry);
+}
+
 async function adminSettle(req, res) {
   const body = await readBody(req);
   const job = store.getJob(String(body.job_id || ''));
@@ -852,11 +875,11 @@ const server = http.createServer(async (req, res) => {
       }
       if (p === '/api/feed') {
         const limit = Math.min(50, Math.max(1, Number(url.searchParams.get('limit') || 20)));
-        const feed = store.allJobs()
+        const jobRows = store.allJobs()
           .filter((j) => j.paidAt || j.payTx || j.paymentMethod === 'credit')
-          .sort((a, b) => (b.paidAt || 0) - (a.paidAt || 0))
-          .slice(0, limit)
           .map((j) => ({
+            kind: 'job',
+            at: j.paidAt || 0,
             job_id: j.id,
             item: j.item,
             amount_usdg: usdg(j.amountMicro),
@@ -871,6 +894,18 @@ const server = http.createServer(async (req, res) => {
             output: j.status === 'delivered' ? j.output : null,
             refund: j.refundTx ? { tx: j.refundTx, reason: j.refundReason } : null,
           }));
+        const burnRows = store.allBurns().map((b) => ({
+          kind: 'burn',
+          at: b.at || 0,
+          burn_id: b.id,
+          amount_usdg: b.amount_usdg,
+          tx_hash: b.tx_hash,
+          note: b.note || null,
+          recorded_at: b.at || null,
+        }));
+        const feed = [...jobRows, ...burnRows]
+          .sort((a, b) => (b.at || 0) - (a.at || 0))
+          .slice(0, limit);
         return json(res, 200, { feed, count: feed.length });
       }
       if (p === '/api/credits/epochs') {
@@ -929,6 +964,7 @@ const server = http.createServer(async (req, res) => {
         if (p === '/api/admin/settle') return await adminSettle(req, res);
         if (p === '/api/admin/deliver') return await adminDeliver(req, res);
         if (p === '/api/admin/refund') return await adminRefund(req, res);
+        if (p === '/api/admin/burn') return await adminBurn(req, res);
         if (p === '/api/admin/redeliver') {
           const body = await readBody(req);
           const job = store.getJob(String(body.job_id || ''));
