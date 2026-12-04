@@ -178,7 +178,7 @@ verifyingContract: 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168 (USDG)</div>
       <li><b>Staking.</b> Entry is immediate; unstake has a 7-day cooldown, and no weight accrues during the cooldown. No minimum. A stake is proven by an EIP-712 attestation signed by the holder and checked against the token’s <code>balanceOf</code>; the weight is re-checked at epoch close, so moving the tokens lowers it.</li>
       <li><b>Redemption.</b> A payer can pay a job with credit instead of USDG. The receipt is anchored the same way, with <code>payment_method: "credit"</code>, visible in the feed.</li>
       <li><b>Transparency.</b> Each epoch closes with a CREDIT EPOCH receipt in the feed: revenue, amount moved to the vault, credits minted, funding hash. No receipt, no announcement.</li>
-      <li><b>Burns.</b> Buybacks with revenue still burn token, each burn with its own receipt. The vault is funded <em>before</em> the epoch’s burn is calculated.</li>
+      <li><b>Burns.</b> Every 24 hours, at 00:00 UTC, the counter uses the revenue collected to buy the token and burn it — each burn with its own receipt in the feed. The vault is funded <em>before</em> that day’s burn is calculated.</li>
     </ol>
     <table>
       <tr><th>Call</th><th>What it does</th></tr>

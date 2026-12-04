@@ -101,7 +101,7 @@
       <tr><td>Network</td><td>Robinhood Chain (4663), via Pons</td></tr>
       <tr><td>Contract</td><td><code>0xaf6e2d807616a51d9e44ee8a9520488d61b92eb2</code> — DONE, 18 decimals, on Robinhood Chain (4663). Published here and on the <a href="https://x.com/DONESystems" target="_blank" rel="noopener">official X account</a> — trust no other source</td></tr>
       <tr><td>What it is for</td><td><b>Participation in the counter.</b> Staked tokens earn <b>WORK CREDIT</b> — 1 credit = $1 of finished work at this counter — funded by a share of real USDG revenue and distributed in weekly epochs. It is not a payment method: the counter charges USDG and always will. Phase 2: it ships when it is built, tested, and its first epoch closes with a receipt.</td></tr>
-      <tr><td>Fee distribution</td><td>Counter operations → <b>credits vault (25% of net revenue)</b> → buyback-and-burn. Every step is published in the public feed with its own receipt <b>before</b> it is announced.</td></tr>
+      <tr><td>Fee distribution</td><td>Counter operations → <b>credits vault (25% of net revenue)</b> → buyback-and-burn <b>every 24 hours at 00:00 UTC</b>. Every step is published in the public feed with its own receipt <b>before</b> it is announced.</td></tr>
     </table>
     <p class="mut">This paper deliberately does not print supply, split or unlock figures that are not yet final. Those numbers will be published in this document, in a new version, before the launch — the same standard the counter applies to its receipts: if it isn’t verifiable, it isn’t claimed.</p>
 
@@ -113,7 +113,7 @@
       <li><b>Who earns.</b> Wallets staking the token, pro-rata by amount × time. Epochs of 7 days; credit is claimable at close and never expires.</li>
       <li><b>Staking.</b> Immediate entry; 7-day cooldown on unstake, with no weight accruing during the cooldown. No minimum.</li>
       <li><b>Redemption.</b> A payer can pay a job with credit instead of USDG. The receipt is anchored the same way, with <code>payment_method: "credit"</code>, visible in the feed.</li>
-      <li><b>Transparency.</b> Each epoch closes with a CREDIT EPOCH receipt in the feed: revenue, amount moved to the vault, credits minted, funding hash. Burns are separate receipts, and the vault is funded <em>before</em> the epoch’s burn is calculated.</li>
+      <li><b>Transparency.</b> Each epoch closes with a CREDIT EPOCH receipt in the feed: revenue, amount moved to the vault, credits minted, funding hash. Burns run every 24 hours at 00:00 UTC, each a separate receipt, and the vault is funded <em>before</em> that day’s burn is calculated.</li>
     </ol>
     <p class="mut">No APY is promised, because credit is not yield: it is work, prepaid by the counter’s own revenue. It is live: every epoch closes with its own receipt in the public feed, and no credits are claimable until an epoch closes.</p>
 
