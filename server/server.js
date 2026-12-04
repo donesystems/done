@@ -678,7 +678,7 @@ async function payClaimed(req, res, job) {
   job.status = 'paid';
   if (!job.paymentMethod) job.paymentMethod = 'usdg';
   if (job.paymentMethod !== 'credit') {
-    credits.recordRevenue({ job: job.id, wallet: job.wallet, amountMicro: amount, kind: 'pay' });
+    credits.recordRevenue({ job: job.id, wallet: job.wallet, amountMicro: amount, kind: 'pay', item: job.item });
   }
   store.putJob(job);
   log('paid', { job: job.id, item: job.item, amount: usdg(job.amountMicro), method: body.method });
@@ -808,7 +808,7 @@ async function adminRefund(req, res) {
   job.refundTx = txHash;
   job.refundedAt = nowS();
   job.status = 'refunded';
-  credits.recordRevenue({ job: job.id, wallet: job.wallet, amountMicro: job.amountMicro, kind: 'refund' });
+  credits.recordRevenue({ job: job.id, wallet: job.wallet, amountMicro: job.amountMicro, kind: 'refund', item: job.item });
   store.putJob(job);
   try { await anchor(job, 'refund'); } catch (e) { job.refundAnchor = 'failed'; job.anchorError = e.message; }
   store.putJob(job);

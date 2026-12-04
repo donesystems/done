@@ -796,7 +796,7 @@ curl -s /api/receipt/job_xxx</pre>
     <div class="sec-head" data-reveal>
       <div class="label"><span>06</span> Launch</div>
       <h2>The counter is live. So is the token.</h2>
-      <p class="sub">What the token is for — published before launch, as promised. The token is participation in the counter. Holders who stake earn WORK CREDIT — 1 credit = $1 of finished work at this counter. Each sale splits: <b>25%</b> goes to the public vault for stakers, distributed in weekly epochs; <b>75%</b> stays in the treasury, which pays the providers and sets the remaining margin aside for a buyback-and-burn at the daily settlement (<b>00:00 UTC</b>). Every distribution and every burn lands in the public feed with its own receipt — a burn only when a real transaction exists. No APY is promised, because credit is not yield: it is work, prepaid by the counter’s own revenue. Phase 2 is live: the ledger runs, and every epoch closes in the public feed with its own receipt.</p>
+      <p class="sub">What the token is for — published before launch, as promised. The token is participation in the counter. Holders who stake earn WORK CREDIT — 1 credit = $1 of finished work at this counter. Each sale pays the provider first; the net margin splits <b>75/25</b>: <b>75%</b> goes to the public vault for stakers, distributed in weekly epochs, and <b>25%</b> funds the buyback-and-burn at the daily settlement (<b>00:00 UTC</b>). Every distribution and every burn lands in the public feed with its own receipt — a burn only when a real transaction exists. No APY is promised, because credit is not yield: it is work, prepaid by the counter’s own revenue. Phase 2 is live: the ledger runs, and every epoch closes in the public feed with its own receipt.</p>
     </div>
     <div class="launch">
       <div class="card cut" style="--cut-bg:var(--panel)" data-reveal>
@@ -805,7 +805,7 @@ curl -s /api/receipt/job_xxx</pre>
         <div class="wlabel">Treasury · receives payments, pays providers</div>
         <div class="addr"><svg class="chk" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="addrText">0x734534DD5F32973d8Eb99b447D5Eb326dBd933e9</span><button type="button" id="copyAddr">copy</button></div>
         <p class="note"><a href="https://robinhoodchain.blockscout.com/address/0x734534DD5F32973d8Eb99b447D5Eb326dBd933e9" target="_blank" rel="noopener">Treasury on explorer ↗</a> — every payment and every burn is a public tx.</p>
-        <div class="wlabel" style="margin-top:18px">Credits vault · 25% of revenue, for stakers</div>
+        <div class="wlabel" style="margin-top:18px">Credits vault · 75% of the net margin, for stakers</div>
         <div class="addr"><svg class="chk" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="vaultText">0x5eD7d8A13d0E0e07375f7C328bA48Ab6D752F82a</span><button type="button" id="copyVault">copy</button></div>
         <p class="note"><a href="https://robinhoodchain.blockscout.com/address/0x5eD7d8A13d0E0e07375f7C328bA48Ab6D752F82a" target="_blank" rel="noopener">Vault on explorer ↗</a> — the stakers’ reserve, separate from the treasury.</p>
         <p class="note">Settles in <b>USDG</b> — Global Dollar, the dollar of Robinhood Chain (<span class="mono">0x5fc5…d168</span>, chain 4663). Not USDC, not a bridged token: the counter only takes USDG on this chain.</p>
@@ -818,7 +818,7 @@ curl -s /api/receipt/job_xxx</pre>
           <li><span class="mark yes">✓</span><span>Contract published here and on the <a href="https://x.com/DONESystems" target="_blank" rel="noopener">official X</a> — trust only those two.</span></li>
           <li><span class="mark">○</span><span>The contract prints its own supply; split and unlock terms are not published here until they are final.</span></li>
           <li><span class="mark yes">✓</span><span>The counter’s revenue is real USDG, with or without a token.</span></li>
-          <li><span class="mark yes">✓</span><span>The daily settlement (<b>00:00 UTC</b>) pays the providers and sets the remaining margin aside for buyback-and-burn; each burn is published with its own receipt and only runs with a real transaction.</span></li>
+          <li><span class="mark yes">✓</span><span>Each sale pays the provider first; the net margin splits <b>75% to stakers</b> and <b>25% to buyback-and-burn</b> at the daily settlement (<b>00:00 UTC</b>) — each burn published with its own receipt and only run with a real transaction.</span></li>
         </ul>
       </div>
     </div>

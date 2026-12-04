@@ -80,14 +80,21 @@ const THREE_D_ITEMS = new Set(['model-3d']);
 const MEDIA_ITEMS = new Set(['video-5s', 'voice', 'remove-bg', 'upscale']);
 
 const JOBS = [
-  { id: 'image',      name: 'One image',           delivers: '1 image (PNG), generated from your text',       priceMicro: 10000n,  requiresPrompt: true,  ref: 'FLUX.1 [schnell] $0.0033/MP' },
-  { id: 'image-pro',  name: 'One image, pro',      delivers: '1 image (PNG), top quality model',              priceMicro: 180000n, requiresPrompt: true,  ref: 'Nano Banana Pro $0.165/img' },
-  { id: 'video-5s',   name: 'One 5s video',        delivers: '1 video clip, 5 seconds, from text or image',   priceMicro: 750000n, requiresPrompt: true,  ref: 'Seedance 2.0 $0.508/clip (480p)' },
-  { id: 'voice',      name: 'One voice-over',      delivers: '1 audio file, up to 1,000 characters of text',  priceMicro: 100000n, requiresPrompt: true,  ref: 'ElevenLabs TTS $0.055–0.11/1k chars' },
-  { id: 'remove-bg',  name: 'Background removed',  delivers: 'Your image back with no background (PNG)',      priceMicro: 30000n,  requiresPrompt: false, ref: 'RMBG 2.0 $0.0198/img' },
-  { id: 'upscale',    name: 'Image upscaled',      delivers: 'Your image back, higher resolution',            priceMicro: 10000n,  requiresPrompt: false, ref: 'Crisp Upscale $0.0044/img' },
-  { id: 'model-3d',   name: 'One 3D model',        delivers: '1 3D model (GLB) from your text',                priceMicro: 750000n, requiresPrompt: true,  ref: 'Meshy Smart Topology (t2.5)' },
+  { id: 'image',      name: 'One image',           delivers: '1 image (PNG), generated from your text',       priceMicro: 10000n,  costMicro: 0n,      requiresPrompt: true,  ref: 'FLUX.1 [schnell] $0.0033/MP' },
+  { id: 'image-pro',  name: 'One image, pro',      delivers: '1 image (PNG), top quality model',              priceMicro: 180000n, costMicro: 40000n,  requiresPrompt: true,  ref: 'Nano Banana Pro $0.165/img' },
+  { id: 'video-5s',   name: 'One 5s video',        delivers: '1 video clip, 5 seconds, from text or image',   priceMicro: 750000n, costMicro: 450000n, requiresPrompt: true,  ref: 'Seedance 2.0 $0.508/clip (480p)' },
+  { id: 'voice',      name: 'One voice-over',      delivers: '1 audio file, up to 1,000 characters of text',  priceMicro: 100000n, costMicro: 0n,      requiresPrompt: true,  ref: 'ElevenLabs TTS $0.055–0.11/1k chars' },
+  { id: 'remove-bg',  name: 'Background removed',  delivers: 'Your image back with no background (PNG)',      priceMicro: 30000n,  costMicro: 0n,      requiresPrompt: false, ref: 'RMBG 2.0 $0.0198/img' },
+  { id: 'upscale',    name: 'Image upscaled',      delivers: 'Your image back, higher resolution',            priceMicro: 10000n,  costMicro: 0n,      requiresPrompt: false, ref: 'Crisp Upscale $0.0044/img' },
+  { id: 'model-3d',   name: 'One 3D model',        delivers: '1 3D model (GLB) from your text',                priceMicro: 750000n, costMicro: 150000n, requiresPrompt: true,  ref: 'Meshy Smart Topology (t2.5)' },
 ];
+
+/* Costo estimado del proveedor por trabajo (micro-USDG). La ganancia neta =
+   precio − costo; el 75% va a stakers y el 25% a buyback-and-burn. */
+function costOf(id) {
+  const j = get(id);
+  return j ? j.costMicro : 0n;
+}
 
 function get(id) { return JOBS.find((j) => j.id === id) || null; }
 
@@ -561,7 +568,7 @@ async function execute(job) {
 }
 
 module.exports = {
-  JOBS, get, publicCatalog, execute, parsePrompt, cleanBrief, imageBytes, modelBytes, mediaBytes, model3dAvailable, availableFor, mediaReadyFor,
+  JOBS, get, costOf, publicCatalog, execute, parsePrompt, cleanBrief, imageBytes, modelBytes, mediaBytes, model3dAvailable, availableFor, mediaReadyFor,
   THREE_D_ITEMS, MEDIA_ITEMS,
   MAX_PROMPT, MAX_BRIEF,
   providers: {

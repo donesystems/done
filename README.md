@@ -120,9 +120,9 @@ Anyone can recompute the hash from `GET /api/receipt/:job_id` and compare it wit
 The token is participation in the counter, **not a payment method**. The counter charges USDG and always will. What the token unlocks is credit for work.
 
 - **1 WORK CREDIT = 1 USDG = $1 of work** at the fixed menu prices. Internal balance, non-transferable, no secondary market.
-- **Funded by 25% of revenue**, held in a public vault (`0x5eD7d8A13d0E0e07375f7C328bA48Ab6D752F82a`).
+- **Funded by 75% of the net margin** (price − provider cost), held in a public vault (`0x5eD7d8A13d0E0e07375f7C328bA48Ab6D752F82a`).
 - **Distributed weekly**, pro-rata by amount × time, to wallets staking the token. 7-day epochs.
-- **Daily settlement at 00:00 UTC**: the treasury pays the day's provider costs and sets the remaining margin aside for a buyback-and-burn. The swap runs when a market for the token exists; every burn is published with its own receipt, and nothing is burned or published without a real transaction.
+- **Daily settlement at 00:00 UTC**: each sale pays the provider first; the net margin splits 75/25 — 75% to the vault for stakers, 25% to a buyback-and-burn. The swap runs when a market for the token exists; every burn is published with its own receipt, and nothing is burned or published without a real transaction.
 - **Staking** is proven by an EIP-712 attestation (`Stake(wallet,amount,deadline)`) checked against the token's `balanceOf`; the weight is re-checked at epoch close, so moving the tokens lowers it. Unstake has a 7-day cooldown with no accrual.
 - **Redeemable as payment**: a job paid with credit anchors the same receipt with `payment_method: "credit"`.
 - **Every epoch closes with its own receipt**: revenue, amount moved to the vault, credits minted, funding hash. No receipt, no announcement.
@@ -136,7 +136,7 @@ Everything that touches money is a public address, published so anyone can audit
 | Account | Address | What it does |
 |---|---|---|
 | Treasury | `0x734534DD5F32973d8Eb99b447D5Eb326dBd933e9` | Receives every USDG payment · pays the providers · the remaining margin is set aside for buyback-and-burn |
-| Credits vault | `0x5eD7d8A13d0E0e07375f7C328bA48Ab6D752F82a` | 25% of revenue, for stakers' WORK CREDIT (separate from the treasury) |
+| Credits vault | `0x5eD7d8A13d0E0e07375f7C328bA48Ab6D752F82a` | 75% of the net margin, for stakers' WORK CREDIT (separate from the treasury) |
 | Relayer | `0x7ab80321018d860848e9eafd1a714fdba8f179c6` | Gas only: settles payments and anchors receipts; never holds revenue |
 | Token | `0xaf6e2d807616a51d9e44ee8a9520488d61b92eb2` | DONE contract on Robinhood Chain (4663) |
 
@@ -185,7 +185,7 @@ Two deliberate constraints: **zero runtime dependencies** (auditable in an after
 npm test
 ```
 
-Covers the EIP-712 domain and signature recovery against known vectors, the 402 quote shape, prompt rules, payment verification, nonce and tx reuse, the double-payment race, the daily cap, refunds, provider failure, artifact delivery, staking attestations, epoch math (exactly 25% of revenue) and credit redemption — against a fake RPC and fake providers, so it runs offline.
+Covers the EIP-712 domain and signature recovery against known vectors, the 402 quote shape, prompt rules, payment verification, nonce and tx reuse, the double-payment race, the daily cap, refunds, provider failure, artifact delivery, staking attestations, epoch math (exactly 75% of the net margin) and credit redemption — against a fake RPC and fake providers, so it runs offline.
 
 ## Links
 

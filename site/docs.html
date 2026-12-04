@@ -173,12 +173,12 @@ verifyingContract: 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168 (USDG)</div>
     <p><b>Live.</b> The credit ledger, staking and redemption are running. The specification below is exactly what shipped — published before launch so it cannot be changed quietly after.</p>
     <p>A <b>WORK CREDIT</b> is $1 of finished work at this counter. It is not a token: it is an internal balance, not transferable, with no secondary market, and it can only be spent at DONE.</p>
     <ol>
-      <li><b>Source.</b> 25% of the revenue goes to the public credits vault — for stakers. The other 75% stays in the treasury, which pays the providers and burns the rest. The vault address is published; the share is a parameter the owner can change only with a prior announcement in the feed.</li>
+      <li><b>Source.</b> Each sale pays the provider first; <b>75% of the net margin</b> then goes to the public credits vault — for stakers. The other 25% funds the buyback-and-burn. The vault address is published; the share is a parameter the owner can change only with a prior announcement in the feed.</li>
       <li><b>Who earns.</b> Wallets staking the token, pro-rata by amount × time. Epochs are 7 days; credit is claimable at close and never expires.</li>
       <li><b>Staking.</b> Entry is immediate; unstake has a 7-day cooldown, and no weight accrues during the cooldown. No minimum. A stake is proven by an EIP-712 attestation signed by the holder and checked against the token’s <code>balanceOf</code>; the weight is re-checked at epoch close, so moving the tokens lowers it.</li>
       <li><b>Redemption.</b> A payer can pay a job with credit instead of USDG. The receipt is anchored the same way, with <code>payment_method: "credit"</code>, visible in the feed.</li>
       <li><b>Transparency.</b> Each epoch closes with a CREDIT EPOCH receipt in the feed: revenue, amount moved to the vault, credits minted, funding hash. No receipt, no announcement.</li>
-      <li><b>Burns.</b> Of the 75% that stays in the treasury, the providers are paid and the remaining margin is set aside for a buyback-and-burn at the daily settlement (00:00 UTC). The swap runs when a market for the token exists; each burn is published with its own receipt, and never without a real transaction.</li>
+      <li><b>Burns.</b> Each sale pays the provider first; the net margin splits <b>75/25</b> — 75% funds the credits vault (stakers), 25% is set aside for a buyback-and-burn at the daily settlement (00:00 UTC). The swap runs when a market for the token exists; each burn is published with its own receipt, and never without a real transaction.</li>
     </ol>
     <table>
       <tr><th>Call</th><th>What it does</th></tr>
@@ -194,7 +194,7 @@ verifyingContract: 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168 (USDG)</div>
     <table>
       <tr><th>Account</th><th>Address</th><th>What it does</th></tr>
       <tr><td>Treasury</td><td><code>0x734534DD5F32973d8Eb99b447D5Eb326dBd933e9</code></td><td>Receives every USDG payment · pays the providers · the remaining margin is set aside for buyback-and-burn.</td></tr>
-      <tr><td>Credits vault</td><td><code>0x5eD7d8A13d0E0e07375f7C328bA48Ab6D752F82a</code></td><td>25% of revenue, for stakers’ WORK CREDIT. Separate from the treasury.</td></tr>
+      <tr><td>Credits vault</td><td><code>0x5eD7d8A13d0E0e07375f7C328bA48Ab6D752F82a</code></td><td>75% of the net margin, for stakers’ WORK CREDIT. Separate from the treasury.</td></tr>
       <tr><td>Relayer</td><td><code>0x7ab80321018d860848e9eafd1a714fdba8f179c6</code></td><td>Gas only: settles payments and anchors receipts. It never holds revenue.</td></tr>
     </table>
     <p class="mut">Audit them yourself on <a href="https://robinhoodchain.blockscout.com" target="_blank" rel="noopener">Robinhood Chain explorer</a>.</p>

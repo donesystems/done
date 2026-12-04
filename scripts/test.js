@@ -851,8 +851,8 @@ async function main() {
     const close = await post('/api/admin/credits/close-epoch', { force: true }, { 'x-done-admin': 'test-secret' });
     const ep = jsonOf(close).epoch;
     check('la época cierra con recibo de fondeo', close.status === 200 && ep && /^0x[0-9a-f]{64}$/.test(ep.funding_hash), ep && ep.funding_hash);
-    check('créditos emitidos = 25% exacto de los ingresos netos',
-      ep && BigInt(ep.minted_micro) === (BigInt(ep.revenue_micro) * 2500n) / 10000n,
+    check('créditos emitidos = 75% exacto del ingreso neto',
+      ep && BigInt(ep.minted_micro) === (BigInt(ep.revenue_micro) * 7500n) / 10000n,
       ep && { revenue: ep.revenue_micro, minted: ep.minted_micro });
     check('en cooldown no acumula peso', ep && (ep.shares[wD.addr] === undefined || BigInt(ep.shares[wD.addr]) === 0n), ep && ep.shares[wD.addr]);
     check('sin saldo al cierre no recibe crédito', ep && (ep.shares[wF.addr] === undefined || BigInt(ep.shares[wF.addr]) === 0n), ep && ep.shares[wF.addr]);

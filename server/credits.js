@@ -1,9 +1,10 @@
 'use strict';
 /* DONE — ledger de WORK CREDIT (fase 2, apagado por defecto).
    1 crédito = 1 USDG = $1 de trabajo al precio fijo del menú. Saldo interno,
-   intransferible, sin mercado secundario. Se financia con el 25% de los
-   ingresos netos del mostrador y se reparte pro-rata por monto × tiempo en
-   épocas de 7 días. No es un token ni devenga interés.
+   intransferible, sin mercado secundario. Se financia con el 75% del margen
+   neto (precio − costo del proveedor) del mostrador y se reparte pro-rata por
+   monto × tiempo en épocas de 7 días. El otro 25% va al buyback-and-burn. No es
+   un token ni devenga interés.
 
    Todo se deriva del log de eventos (stakes y unstakes) para que el peso de
    una época sea auditable: peso = ∫ monto(t) dt sobre la ventana de la época,
@@ -12,14 +13,15 @@
 const fs = require('fs');
 const path = require('path');
 const { keccak256 } = require('./keccak');
+const catalog = require('./catalog');
 
 const DATA_DIR = process.env.DONE_DATA_DIR || path.join(__dirname, 'data');
 const FILE = path.join(DATA_DIR, 'credits.json');
 const EPOCH_S = 7 * 24 * 3600;
 const COOLDOWN_S = 7 * 24 * 3600;
 const SHARE_BPS = (() => {
-  const n = Number(process.env.DONE_CREDIT_SHARE_BPS || 2500);
-  return Number.isInteger(n) && n > 0 && n <= 10000 ? n : 2500;
+  const n = Number(process.env.DONE_CREDIT_SHARE_BPS || 7500);
+  return Number.isInteger(n) && n > 0 && n <= 10000 ? n : 7500;
 })();
 
 const empty = () => ({ version: 1, positions: {}, balances: {}, events: [], epochs: [], revenue: [] });
@@ -98,10 +100,10 @@ function weightOf(wallet, startS, endS) {
   return weight;
 }
 
-function recordRevenue({ job, wallet, amountMicro, kind }) {
+function recordRevenue({ job, wallet, amountMicro, kind, item }) {
   const amt = BigInt(amountMicro);
   if (amt <= 0n) return;
-  state.revenue.push({ job, wallet: String(wallet).toLowerCase(), amount: amt.toString(), kind, at: now() });
+  state.revenue.push({ job, wallet: String(wallet).toLowerCase(), amount: amt.toString(), kind, item, at: now() });
   save();
 }
 
@@ -111,17 +113,21 @@ function epochWindow() {
   return { start, end: start + EPOCH_S };
 }
 
+/* Ingreso neto de la ventana: precio − costo estimado del proveedor por
+   trabajo. El split 75/25 se aplica sobre este neto, no sobre el bruto. */
 function revenueIn(startS, endS) {
   let net = 0n;
   for (const r of state.revenue) {
     if (r.at < startS || r.at >= endS) continue;
-    net += r.kind === 'refund' ? -BigInt(r.amount) : BigInt(r.amount);
+    const body = BigInt(r.amount) - catalog.costOf(r.item);
+    net += r.kind === 'refund' ? -body : body;
   }
   return net < 0n ? 0n : net;
 }
 
-/* Cierra la época: mintea exactamente el 25% de los ingresos netos de la
-   ventana y reparte pro-rata. El resto por redondeo queda como reserva.
+/* Cierra la época: mintea exactamente el 75% del ingreso NETO de la ventana
+   (precio − costo del proveedor) y reparte pro-rata. El otro 25% queda para el
+   buyback-and-burn del settlement diario. El redondeo queda como reserva.
    `balances` (opcional) ajusta el peso al saldo real del token al cierre: si
    el holder movió los tokens, su peso baja en proporción. */
 function closeEpoch(balances) {
