@@ -270,6 +270,17 @@
 
   /* ---------- terminal ---------- */
   .term{border:1px solid var(--line);background:var(--ink);overflow:hidden}
+  .try-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .inbox-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .inbox-head h3{font-size:16px}
+  .inbox-list{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto;list-style:none;margin:12px 0 0;padding:0}
+  .inbox-list li{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);background:var(--bg2);padding:8px 10px}
+  .inbox-list .ib-thumb{width:44px;height:44px;object-fit:cover;border:1px solid var(--line2);flex:0 0 auto;background:var(--ink);display:grid;place-items:center;color:var(--amber);font-family:var(--mono);font-size:10px;overflow:hidden}
+  .inbox-list .ib-body{min-width:0;flex:1}
+  .inbox-list .ib-name{font-family:var(--mono);font-size:11px;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .inbox-list .ib-meta{font-family:var(--mono);font-size:10px;color:var(--dim)}
+  .inbox-list a.ib-dl{font-family:var(--mono);font-size:10px;color:var(--amber);border:1px solid var(--line2);padding:4px 8px;white-space:nowrap}
+  .inbox-list a.ib-dl:hover{border-color:var(--amber)}
   .term-bar{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--bg2)}
   .term-bar .dots{display:flex;gap:5px}
   .term-bar .dots i{width:8px;height:8px;background:#302a22;display:block;border-radius:50%}
@@ -630,6 +641,7 @@
         <p class="note">The quote lives 10 minutes and is bound to that wallet. The button above pays that amount of USDG from your wallet in one transaction and returns the file — no account, no card, no separate step.</p>
       </div>
 
+      <div class="try-side">
       <div class="term">
         <div class="term-bar">
           <span class="dots"><i></i><i></i><i></i></span>
@@ -650,6 +662,13 @@ content-type: application/json
           <button class="btn btn-agent btn-sm" id="copyAgent" type="button" title="Copy the command to paste into your AI agent">🤖 AGENT</button>
           <button class="btn btn-ghost btn-sm" id="copyJson" type="button">Copy JSON</button>
         </div>
+      </div>
+      <div class="inbox card cut" style="--cut-bg:var(--panel)">
+        <div class="inbox-head"><h3>Your files</h3><span class="badge" id="inboxBadge">—</span></div>
+        <p class="hint" style="margin-bottom:12px">Every file delivered to this wallet lands here — nothing gets lost.</p>
+        <ul class="inbox-list" id="inboxList"></ul>
+        <p class="hint" id="inboxEmpty">Connect or type a wallet to see its files.</p>
+      </div>
       </div>
     </div>
   </section>
@@ -1152,7 +1171,7 @@ curl -s /api/receipt/job_xxx</pre>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/wallet.js?v=4" defer></script>
-<script src="assets/pay.js?v=6" defer></script>
+<script src="assets/pay.js?v=7" defer></script>
 <script src="assets/bg.js?v=3" defer></script>
 </body>
 </html>

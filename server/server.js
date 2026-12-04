@@ -918,6 +918,22 @@ const server = http.createServer(async (req, res) => {
           .slice(0, limit);
         return json(res, 200, { feed, count: feed.length });
       }
+      if (p.match(/^\/api\/me\/(0x[0-9a-fA-F]{40})$/)) {
+        const w = p.split('/').pop().toLowerCase();
+        const files = store.allJobs()
+          .filter((j) => String(j.wallet || '').toLowerCase() === w && j.output && j.status === 'delivered')
+          .sort((a, b) => (b.deliveredAt || 0) - (a.deliveredAt || 0))
+          .slice(0, 50)
+          .map((j) => ({
+            job_id: j.id,
+            item: j.item,
+            amount_usdg: usdg(j.amountMicro),
+            output: j.output,
+            delivered_at: j.deliveredAt || null,
+            receipt_hash: ensureReceipt(j).receiptHash,
+          }));
+        return json(res, 200, { wallet: w, count: files.length, files });
+      }
       if (p === '/api/credits/epochs') {
         if (!CREDITS_ENABLED) return json(res, 501, { error: 'phase_2_not_live' });
         return json(res, 200, { epochs: credits.epochList() });

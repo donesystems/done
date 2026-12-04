@@ -227,6 +227,7 @@
       rcEl.href = EXPLORER + '/tx/' + txHash;
       meta.textContent = 'delivered · ' + priceTxt + ' USDG';
       result.hidden = false;
+      loadInbox();
       say('Done. Your file is below, with its receipt on-chain.', 'ok');
       btn.textContent = 'Buy another';
     } catch (e) {
@@ -237,6 +238,84 @@
       if (btn.textContent === 'Connecting…' || btn.textContent === 'Confirm in wallet…') btn.textContent = baseLabel;
     }
   }
+
+  /* ---------- inbox: lo que se pagó cae acá, por wallet ---------- */
+  function inboxWallet() {
+    var el = document.getElementById('wallet');
+    var v = el ? String(el.value || '').trim() : '';
+    return /^0x[0-9a-fA-F]{40}$/.test(v) ? v.toLowerCase() : null;
+  }
+
+  function renderInbox(files) {
+    var list = document.getElementById('inboxList');
+    var empty = document.getElementById('inboxEmpty');
+    var badge = document.getElementById('inboxBadge');
+    if (!list) return;
+    list.innerHTML = '';
+    if (badge) badge.textContent = files.length ? String(files.length) + (files.length === 1 ? ' file' : ' files') : 'empty';
+    if (empty) empty.hidden = files.length > 0;
+    files.forEach(function (f) {
+      var out = String(f.output || '');
+      var isImg = /\.(png|jpe?g|webp|gif)$/i.test(out);
+      var li = document.createElement('li');
+      var thumb;
+      if (isImg) {
+        thumb = document.createElement('img');
+        thumb.src = out;
+        thumb.alt = 'delivered file';
+      } else {
+        thumb = document.createElement('div');
+        thumb.textContent = String(f.item || 'file').replace('-5s', '').slice(0, 6);
+      }
+      thumb.className = 'ib-thumb';
+      var body = document.createElement('div');
+      body.className = 'ib-body';
+      var name = document.createElement('div');
+      name.className = 'ib-name';
+      name.textContent = String(f.item || 'file') + ' · ' + String(f.job_id || '');
+      var meta = document.createElement('div');
+      meta.className = 'ib-meta';
+      meta.textContent = String(f.amount_usdg || '?') + ' USDG' + (f.delivered_at ? ' · ' + new Date(f.delivered_at * 1000).toLocaleString() : '');
+      body.appendChild(name);
+      body.appendChild(meta);
+      var dl = document.createElement('a');
+      dl.className = 'ib-dl';
+      dl.href = out;
+      dl.textContent = 'download';
+      dl.setAttribute('download', out.split('/').pop() || 'file');
+      li.appendChild(thumb);
+      li.appendChild(body);
+      li.appendChild(dl);
+      list.appendChild(li);
+    });
+  }
+
+  function loadInbox() {
+    var w = inboxWallet();
+    var list = document.getElementById('inboxList');
+    var empty = document.getElementById('inboxEmpty');
+    var badge = document.getElementById('inboxBadge');
+    if (!w) {
+      if (list) list.innerHTML = '';
+      if (badge) badge.textContent = '—';
+      if (empty) { empty.hidden = false; empty.textContent = 'Connect or type a wallet to see its files.'; }
+      return;
+    }
+    if (empty) empty.hidden = true;
+    fetch('/api/me/' + w).then(function (r) { return r.json(); }).then(function (d) {
+      renderInbox(d.files || []);
+    }).catch(function () { if (badge) badge.textContent = '—'; });
+  }
+
+  var walletEl = document.getElementById('wallet');
+  if (walletEl) {
+    walletEl.addEventListener('change', loadInbox);
+    walletEl.addEventListener('input', function () {
+      clearTimeout(walletEl._inboxT);
+      walletEl._inboxT = setTimeout(loadInbox, 500);
+    });
+  }
+  setTimeout(loadInbox, 700);
 
   btn.addEventListener('click', run);
   if (recheck) recheck.addEventListener('click', function () { need.hidden = true; run(); });
