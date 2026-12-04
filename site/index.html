@@ -573,7 +573,7 @@
       <div class="stat"><b id="sChain">4663</b><span>chain id</span></div>
       <div class="stat"><b id="sAsset">USDG</b><span>Robinhood Chain’s dollar</span></div>
       <div class="stat"><b id="sMode" class="long">payments verified on-chain</b><span>before delivery</span></div>
-      <div class="stat"><b id="sCap">5</b><span>USDG daily cap</span></div>
+      <div class="stat"><b id="sCap">20</b><span>USDG daily cap</span></div>
     </div>
   </div>
 </div>
@@ -830,7 +830,7 @@ curl -s /api/receipt/job_xxx</pre>
       <details class="qa"><summary>Is the token live?</summary><p>Yes. The contract is <code>0xaf6e2d807616a51d9e44ee8a9520488d61b92eb2</code> on Robinhood Chain, published here and on the <a href="https://x.com/DONESystems" target="_blank" rel="noopener">official X</a>. Nothing on this page promises a price, a return, or a supply.</p></details>
       <details class="qa"><summary>Does the token do anything?</summary><p>It is participation, not a payment method — the counter charges USDG and always will. Staked tokens earn WORK CREDIT (see Launch), redeemable only for work at the counter. Utility was published before launch, as the whitepaper promised.</p></details>
       <details class="qa"><summary>What if a job can’t be delivered?</summary><p>The job is marked <span class="mono">refund_pending</span> and is reviewed for refund; the USDG is returned manually to the paying wallet and the receipt then shows <span class="mono">refunded</span> with the refund transaction. Nothing is deleted or quietly re-labelled — the state is public.</p></details>
-      <details class="qa"><summary>How does the spend cap work?</summary><p>Every wallet has a daily cap (5 USDG by default). It’s checked at settlement, before anything is charged, and reservations are atomic — so quoting fifty jobs doesn’t let an agent spend past its leash. The cap resets at midnight UTC.</p></details>
+      <details class="qa"><summary>How does the spend cap work?</summary><p>Every wallet has a daily cap (20 USDG by default). It’s checked at settlement, before anything is charged, and reservations are atomic — so quoting fifty jobs doesn’t let an agent spend past its leash. The cap resets at midnight UTC.</p></details>
       <details class="qa"><summary>Can I use this from a script?</summary><p>Yes — plain HTTP + JSON, three calls. See the <a href="docs.html" style="color:var(--amber)">docs</a> for the full reference, including the EIP-3009 authorization shape and the transfer path.</p></details>
     </div>
   </section>

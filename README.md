@@ -137,7 +137,7 @@ No APY is promised, because credit is not yield: it is work, prepaid by the coun
 | `DONE_PORT` | `8790` | HTTP port |
 | `DONE_HOST` | — | Bind address (use `127.0.0.1` behind a proxy) |
 | `DONE_RPC_URL` | Robinhood Chain public RPC | JSON-RPC endpoint |
-| `DONE_DAILY_CAP_USDG` | `5` | Per-wallet daily spend limit |
+| `DONE_DAILY_CAP_USDG` | `20` | Per-wallet daily spend limit |
 | `DONE_DATA_DIR` | `server/data` | Jobs, nonces, credits, delivered files |
 | `RELAYER_PRIVATE_KEY` | — | Without it the counter verifies but cannot settle |
 | `DONE_PUBLIC_URL` | `https://done.systems` | Base for delivered artifact URLs |

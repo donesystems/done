@@ -194,7 +194,7 @@ verifyingContract: 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168 (USDG)</div>
     <p><b>What is USDG?</b> USDG (Global Dollar) is a dollar stablecoin on Robinhood Chain. The contract is <code>0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168</code>, it has 6 decimals, and it supports EIP-3009 — which is what makes gasless payment-by-signature possible.</p>
     <p><b>Is the token live?</b> Yes. The contract is <code>0xaf6e2d807616a51d9e44ee8a9520488d61b92eb2</code> on Robinhood Chain, published here and on the <a href="https://x.com/DONESystems" target="_blank" rel="noopener">official X</a>. Nothing here promises a price, a return, or a supply.</p>
     <p><b>What if a job can’t be delivered?</b> The job is marked <code>refund_pending</code> and is reviewed for refund; the USDG is returned manually to the paying wallet and the receipt then shows <code>refunded</code> with the refund transaction. Nothing is deleted or quietly re-labelled — the state is public.</p>
-    <p><b>How does the spend cap work?</b> Every wallet has a daily cap (5 USDG by default). It’s checked at settlement, before anything is charged, and reservations are atomic — so quoting fifty jobs doesn’t let an agent spend past its leash. The cap resets at midnight UTC.</p>
+    <p><b>How does the spend cap work?</b> Every wallet has a daily cap (20 USDG by default). It’s checked at settlement, before anything is charged, and reservations are atomic — so quoting fifty jobs doesn’t let an agent spend past its leash. The cap resets at midnight UTC.</p>
     <p><b>Can I use this from a script?</b> Yes — plain HTTP + JSON, three calls. The <a href="#api">API reference</a> above has the full surface, including the EIP-3009 authorization shape and the transfer path.</p>
   </main>
 </div>
