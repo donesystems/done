@@ -189,6 +189,16 @@ verifyingContract: 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168 (USDG)</div>
     </table>
     <p class="mut">These calls are <b>active</b>. The counter’s API — quote, pay, receipt — is unchanged; credit is an additional payment method.</p>
 
+    <h2 id="accounts">Public accounts</h2>
+    <p>Everything that touches money is a public address, published here so anyone can audit it on-chain. No keys are ever published.</p>
+    <table>
+      <tr><th>Account</th><th>Address</th><th>What it does</th></tr>
+      <tr><td>Treasury</td><td><code>0x734534DD5F32973d8Eb99b447D5Eb326dBd933e9</code></td><td>Receives every USDG payment · pays the providers · the remaining margin is set aside for buyback-and-burn.</td></tr>
+      <tr><td>Credits vault</td><td><code>0x5eD7d8A13d0E0e07375f7C328bA48Ab6D752F82a</code></td><td>25% of revenue, for stakers’ WORK CREDIT. Separate from the treasury.</td></tr>
+      <tr><td>Relayer</td><td><code>0x7ab80321018d860848e9eafd1a714fdba8f179c6</code></td><td>Gas only: settles payments and anchors receipts. It never holds revenue.</td></tr>
+    </table>
+    <p class="mut">Audit them yourself on <a href="https://robinhoodchain.blockscout.com" target="_blank" rel="noopener">Robinhood Chain explorer</a>.</p>
+
     <h2 id="faq">FAQ</h2>
     <p><b>What do I need to buy a job?</b> A wallet on Robinhood Chain with USDG in it. That’s all — no account, no card, no subscription. If you pay by signature you don’t even need gas, because the relayer submits the transaction.</p>
     <p><b>What is USDG?</b> USDG (Global Dollar) is a dollar stablecoin on Robinhood Chain. The contract is <code>0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168</code>, it has 6 decimals, and it supports EIP-3009 — which is what makes gasless payment-by-signature possible.</p>

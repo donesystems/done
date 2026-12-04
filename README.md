@@ -129,6 +129,19 @@ The token is participation in the counter, **not a payment method**. The counter
 
 No APY is promised, because credit is not yield: it is work, prepaid by the counter's own revenue.
 
+## Public accounts
+
+Everything that touches money is a public address, published so anyone can audit it on-chain. No keys are ever published.
+
+| Account | Address | What it does |
+|---|---|---|
+| Treasury | `0x734534DD5F32973d8Eb99b447D5Eb326dBd933e9` | Receives every USDG payment · pays the providers · the remaining margin is set aside for buyback-and-burn |
+| Credits vault | `0x5eD7d8A13d0E0e07375f7C328bA48Ab6D752F82a` | 25% of revenue, for stakers' WORK CREDIT (separate from the treasury) |
+| Relayer | `0x7ab80321018d860848e9eafd1a714fdba8f179c6` | Gas only: settles payments and anchors receipts; never holds revenue |
+| Token | `0xaf6e2d807616a51d9e44ee8a9520488d61b92eb2` | DONE contract on Robinhood Chain (4663) |
+
+Verify on [Robinhood Chain explorer](https://robinhoodchain.blockscout.com).
+
 ## Configuration
 
 | Variable | Default | Purpose |

@@ -359,6 +359,7 @@
   .tag.live{color:var(--amber);border-color:rgba(224,160,60,.45);background:var(--amber-dim)}
   .tag.soon{color:#c9b28a;border-color:#4a4238}
   .addr{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line2);padding:12px;font-family:var(--mono);font-size:12px;color:var(--cream);word-break:break-all}
+  .wlabel{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
   .addr button{margin-left:auto;background:transparent;border:1px solid var(--line2);color:var(--muted);font-family:var(--mono);font-size:10px;padding:4px 8px;cursor:pointer;white-space:nowrap}
   .addr button:hover{color:var(--amber);border-color:var(--amber)}
   .checks{list-style:none;display:grid;gap:12px}
@@ -799,10 +800,15 @@ curl -s /api/receipt/job_xxx</pre>
     </div>
     <div class="launch">
       <div class="card cut" style="--cut-bg:var(--panel)" data-reveal>
-        <div class="launch-head"><h3>Project wallet</h3><span class="tag live">live</span></div>
-        <p class="hint" style="margin-bottom:14px">receives USDG payments at the counter — published here so nobody has to trust a screenshot</p>
+        <div class="launch-head"><h3>Public wallets</h3><span class="tag live">live</span></div>
+        <p class="hint" style="margin-bottom:14px">Where the money moves — published so anyone can audit it on-chain. Addresses only, never keys.</p>
+        <div class="wlabel">Treasury · receives payments, pays providers</div>
         <div class="addr"><svg class="chk" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="addrText">0x734534DD5F32973d8Eb99b447D5Eb326dBd933e9</span><button type="button" id="copyAddr">copy</button></div>
-        <p class="note">Settles in <b>USDG</b> — Global Dollar, the dollar of Robinhood Chain (<span class="mono">0x5fc5…d168</span>, chain 4663). Not USDC, not a bridged token: the counter only takes USDG on this chain. Always copy the address from here or the official docs.</p>
+        <p class="note"><a href="https://robinhoodchain.blockscout.com/address/0x734534DD5F32973d8Eb99b447D5Eb326dBd933e9" target="_blank" rel="noopener">Treasury on explorer ↗</a> — every payment and every burn is a public tx.</p>
+        <div class="wlabel" style="margin-top:18px">Credits vault · 25% of revenue, for stakers</div>
+        <div class="addr"><svg class="chk" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="vaultText">0x5eD7d8A13d0E0e07375f7C328bA48Ab6D752F82a</span><button type="button" id="copyVault">copy</button></div>
+        <p class="note"><a href="https://robinhoodchain.blockscout.com/address/0x5eD7d8A13d0E0e07375f7C328bA48Ab6D752F82a" target="_blank" rel="noopener">Vault on explorer ↗</a> — the stakers’ reserve, separate from the treasury.</p>
+        <p class="note">Settles in <b>USDG</b> — Global Dollar, the dollar of Robinhood Chain (<span class="mono">0x5fc5…d168</span>, chain 4663). Not USDC, not a bridged token: the counter only takes USDG on this chain.</p>
       </div>
       <div class="card cut" style="--cut-bg:var(--panel)" data-reveal>
         <div class="launch-head"><h3>Token</h3><span class="tag live" id="tokenTag">live</span></div>
@@ -1088,6 +1094,8 @@ curl -s /api/receipt/job_xxx</pre>
     copyText(JSON.stringify(state.lastJson, null, 2), this, 'Copied');
   });
   $('copyAddr').addEventListener('click', function () { copyText($('addrText').textContent.trim(), this); });
+  var vaultBtn = $('copyVault');
+  if (vaultBtn) vaultBtn.addEventListener('click', function () { copyText($('vaultText').textContent.trim(), this); });
   $('copyChip').addEventListener('click', function () { copyText(TREASURY, this); });
 
   /* Botón AGENT: copia la instrucción completa para pegar en un agente. */
