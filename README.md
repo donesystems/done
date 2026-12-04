@@ -172,7 +172,7 @@ Two deliberate constraints: **zero runtime dependencies** (auditable in an after
 npm test
 ```
 
-Covers the EIP-712 domain and signature recovery against known vectors, the 402 quote shape, prompt rules, payment verification, nonce and tx reuse, the double-payment race, the daily cap, refunds, provider failure, artifact delivery, staking attestations, epoch math (exactly 25% of net revenue) and credit redemption — against a fake RPC and fake providers, so it runs offline.
+Covers the EIP-712 domain and signature recovery against known vectors, the 402 quote shape, prompt rules, payment verification, nonce and tx reuse, the double-payment race, the daily cap, refunds, provider failure, artifact delivery, staking attestations, epoch math (exactly 25% of revenue) and credit redemption — against a fake RPC and fake providers, so it runs offline.
 
 ## Links
 
