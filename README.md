@@ -51,7 +51,7 @@ A job is never marked `delivered` without a real artifact. If generation fails, 
 | `voice` | 1 audio file, up to 1,000 characters | 0.10 USDG |
 | `remove-bg` | Your image, background removed | 0.03 USDG |
 | `upscale` | Your image, higher resolution | 0.01 USDG |
-| `model-3d` | 1 3D model (GLB) from one image | 0.45 USDG |
+| `model-3d` | 1 3D model (GLB) from your text | 0.75 USDG |
 
 ## Quick start
 
@@ -80,7 +80,7 @@ Node 20.6 or newer. There is nothing to install.
 | `GET` | `/api/receipt/:job_id` | Public receipt, anchored |
 | `GET` | `/api/feed` | Public feed of paid jobs, newest first (`?limit=1..50`) |
 
-`prompt` is required for `image`, `image-pro`, `video-5s` and `voice` (max 1,000 characters). `image` (a public URL) is required for `model-3d`, `remove-bg` and `upscale`.
+`prompt` is required for `image`, `image-pro`, `video-5s`, `voice` and `model-3d` (max 1,000 characters). `image` (a public URL) is required for `remove-bg` and `upscale`.
 
 ### Paying by signature (no gas for the buyer)
 
