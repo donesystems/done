@@ -457,7 +457,7 @@
       <a href="docs.html">Docs</a>
       <a href="whitepaper.html">Whitepaper</a>
     </nav>
-    <span class="chip cut" style="--c:6px"><svg class="chk" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>0xe341…d2f3</b><button type="button" id="copyChip" title="Copy the full treasury address">copy</button></span>
+    <span class="chip cut" style="--c:6px"><svg class="chk" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>0x734534…33e9</b><button type="button" id="copyChip" title="Copy the full treasury address">copy</button></span>
     <a class="btn btn-solid btn-sm" href="#try">Get a quote</a>
     <div class="wwrap">
       <button class="btn btn-ghost btn-sm wallet" id="walletBtn" type="button" aria-haspopup="menu" aria-expanded="false"><span class="dot" aria-hidden="true"></span><span id="walletLabel">Connect wallet</span></button>
@@ -524,7 +524,7 @@
           <div class="trow"><span>item</span><i class="lead"></i><b id="tItem">image</b></div>
           <div class="trow"><span>amount</span><i class="lead"></i><b id="tAmount">0.01 USDG</b></div>
           <div class="trow"><span>delivery</span><i class="lead"></i><b class="ok" id="tDeliver">delivered · 3.8 s</b></div>
-          <div class="trow"><span>pay to</span><i class="lead"></i><b id="tPayTo" class="amber">0xe341…d2f3</b></div>
+          <div class="trow"><span>pay to</span><i class="lead"></i><b id="tPayTo" class="amber">0x734534…33e9</b></div>
           <div class="trow"><span>anchor</span><i class="lead"></i><b id="tAnchor">0x444f4e45 01 8c1d…</b></div>
           <div class="ticket-foot">
             <span class="stamp" id="tStamp">sample</span>
@@ -775,7 +775,7 @@ curl -s /api/receipt/job_xxx</pre>
       <div class="card cut" style="--cut-bg:var(--panel)" data-reveal>
         <div class="launch-head"><h3>Project wallet</h3><span class="tag live">live</span></div>
         <p class="hint" style="margin-bottom:14px">receives USDG payments at the counter — published here so nobody has to trust a screenshot</p>
-        <div class="addr"><svg class="chk" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="addrText">0xe3414d74274c613c2ef3a6990544590ce9a5d2f3</span><button type="button" id="copyAddr">copy</button></div>
+        <div class="addr"><svg class="chk" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.6l3.2 3.4L13 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="addrText">0x734534DD5F32973d8Eb99b447D5Eb326dBd933e9</span><button type="button" id="copyAddr">copy</button></div>
         <p class="note">Settles in <b>USDG</b> — Global Dollar, the dollar of Robinhood Chain (<span class="mono">0x5fc5…d168</span>, chain 4663). Not USDC, not a bridged token: the counter only takes USDG on this chain. Always copy the address from here or the official docs.</p>
       </div>
       <div class="card cut" style="--cut-bg:var(--panel)" data-reveal>
@@ -858,7 +858,7 @@ curl -s /api/receipt/job_xxx</pre>
     { id: 'upscale', name: 'Image upscaled', delivers: 'Your image back, higher resolution', price_usdg: 0.01 },
     { id: 'model-3d', name: 'One 3D model', delivers: '1 3D model (GLB) from your text', price_usdg: 0.75 }
   ];
-  var TREASURY = '0xe3414d74274c613c2ef3a6990544590ce9a5d2f3';
+  var TREASURY = '0x734534DD5F32973d8Eb99b447D5Eb326dBd933e9';
   var state = { job: 'image', lastJson: null, busy: false, ttl: 600 };
   var $ = function (id) { return document.getElementById(id); };
   var money = function (n) { return (Math.round(n * 1e6) / 1e6).toFixed(2); };

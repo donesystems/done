@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var TREASURY = '0xe3414d74274c613c2ef3a6990544590ce9a5d2f3';
+  var TREASURY = '0x734534DD5F32973d8Eb99b447D5Eb326dBd933e9';
   var USDG = '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168';
   var CHAIN_HEX = '0x1237';
   var CHAIN_INFO = {
