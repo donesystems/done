@@ -726,6 +726,9 @@ async function adminBurn(req, res) {
   if (amount <= 0n) return json(res, 400, { error: 'bad_amount' });
   const txHash = String(body.tx_hash || '').toLowerCase();
   if (!isHex32(txHash)) return json(res, 400, { error: 'bad_tx_hash' });
+  /* Regla permanente: al feed solo entran eventos reales con hash verificable.
+     Un hash de relleno (0x1111…, 0x0000…) es una prueba, no una quema. */
+  if (/^(.)\1{63}$/.test(txHash.slice(2))) return json(res, 400, { error: 'placeholder_tx_hash' });
   if (store.allBurns().some((b) => b.tx_hash === txHash)) return json(res, 409, { error: 'burn_already_recorded' });
   const entry = {
     kind: 'burn',
