@@ -683,7 +683,17 @@ async function payClaimed(req, res, job) {
   store.putJob(job);
   log('paid', { job: job.id, item: job.item, amount: usdg(job.amountMicro), method: body.method });
 
-  await runAfterPaid(job);
+  /* Entrega con espera corta: si termina rápido (imagen, fakes), responde
+     delivered; si tarda (video ~4 min), responde 'paid' al instante y el cliente
+     hace poll a /api/jobs/:id mientras la entrega sigue en segundo plano. */
+  const delivery = runAfterPaid(job);
+  const doneQuickly = await Promise.race([
+    delivery.then(() => true, () => true),
+    new Promise((resolve) => setTimeout(() => resolve(false), 15000)),
+  ]);
+  if (!doneQuickly) {
+    delivery.catch((e) => log('delivery_bg_failed', { job: job.id, error: e.message }));
+  }
 
   return json(res, 200, {
     job_id: job.id,

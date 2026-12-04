@@ -116,7 +116,7 @@
   }
 
   async function poll(jobId) {
-    for (var i = 0; i < 60; i++) {
+    for (var i = 0; i < 150; i++) {
       var r = await fetch('/api/jobs/' + jobId);
       var j = await r.json();
       if (j.status === 'delivered' && j.output) return j;
@@ -203,7 +203,7 @@
       var paid = await payWithRetry(q.job_id, txHash);
       step('deliver', 'done');
 
-      say('Making your file…');
+      say(currentJob() === 'video-5s' ? 'Making your video… this can take up to 5 minutes.' : 'Making your file…');
       var job = await poll(q.job_id);
       if (!job) { say('Paid, but delivery is taking longer. Job id: ' + q.job_id, 'err'); return; }
       if (job.status !== 'delivered' || !job.output) { say('Paid, but delivery failed. The job is marked for refund.', 'err'); return; }
