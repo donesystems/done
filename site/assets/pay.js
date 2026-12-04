@@ -54,7 +54,11 @@
   }
 
   fetch('/api/jobs').then(function (r) { return r.json(); }).then(function (d) {
-    (d.jobs || []).forEach(function (j) { prices[j.id] = j.price_usdg; });
+    (d.jobs || []).forEach(function (j) {
+      prices[j.id] = j.price_usdg;
+      var chip = document.querySelector('.chipjob[data-job="' + j.id + '"] .jp');
+      if (chip && typeof j.price_usdg === 'number') chip.textContent = j.price_usdg.toFixed(2) + ' USDG';
+    });
     label(prices[currentJob()]);
   }).catch(function () { label(null); });
 
